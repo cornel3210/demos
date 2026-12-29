@@ -1,0 +1,79 @@
+name: shared-postal
+
+x-postal: &postal
+  image: ghcr.io/postalserver/postal:3.5.0
+  volumes:
+    - ./runtime/config:/config:ro
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/bootstrap/root-password
+      MARIADB_DATABASE: postal
+      MARIADB_USER: postal
+      MARIADB_PASSWORD_FILE: /run/bootstrap/password
+    volumes:
+      - database:/var/lib/mysql
+      - ./runtime/db:/run/bootstrap:ro
+      - ./grants.sql:/docker-entrypoint-initdb.d/20-postal.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  migrate:
+    <<: *postal
+    restart: "no"
+    command: postal initialize
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    <<: *postal
+    command: postal web-server
+    healthcheck:
+      test: ["CMD", "ruby", "-rsocket", "-e", "TCPSocket.new('127.0.0.1',5000).close"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 60s
+  worker:
+    <<: *postal
+    command: postal worker
+    healthcheck:
+      test: ["CMD", "ruby", "-rsocket", "-e", "TCPSocket.new('127.0.0.1',9090).close"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 60s
+  smtp:
+    <<: *postal
+    command: postal smtp-server
+    healthcheck:
+      test: ["CMD", "ruby", "-rsocket", "-e", "TCPSocket.new('127.0.0.1',9091).close"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 60s
+    ports:
+      - "${INBOUND_BIND:-127.0.0.1:2525}:2525"
+  edge:
+    image: haproxy:3.2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+      smtp:
+        condition: service_healthy
+    ports:
+      - "${WEB_BIND:-127.0.0.1:8443}:8443"
+      - "${SUBMISSION_BIND:-127.0.0.1:2465}:2465"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./runtime/edge:/certs:ro
+
+volumes:
+  database:

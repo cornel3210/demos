@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Tutorly | Production email setup</title>
+<style>
+@page {size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;color:#223e35;font:14.5px/1.4 Arial,sans-serif}
+section{width:210mm;height:297mm;position:relative;padding:17mm 18mm 22mm;break-after:page}
+section:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1.2px;font-weight:bold}
+header{border-bottom:1px solid #c6d9cd;padding-bottom:12px;margin-bottom:26px}
+header b{font: bold 26px Georgia;letter-spacing:-1px}
+footer{position:absolute;bottom:13mm;left:18mm;right:18mm;border-top:1px solid #c6d9cd;padding-top:12px}
+h1{font:42px/1.1 Georgia;margin:0 0 14px;letter-spacing:-1px}
+h2{font-size:18px;margin:22px 0 5px}
+p{margin:6px 0 11px}
+aside,pre{padding:15px 18px;border-radius:10px;margin:14px 0}
+aside{background:#eaf2df}
+.warn{background:#fff0d6;color:#68430c}
+pre{background:#183f35;color:white;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Consolas,monospace}
+code{font:14px Consolas,monospace}
+a{color:#17634d;text-underline-offset:3px}
+.links{margin-top:22px;font-size:14px}
+li{margin:7px 0}ol{padding-left:20px}
+</style>
+<section>
+<header><b>tutorly.</b> ROMANIA &nbsp; / &nbsp; OPERATIONS GUIDE</header>
+<h1>Production email setup</h1>
+<p>Connect Tutorly to one SMTP provider for verification links, password resets, security alerts, lesson requests and reminders. The site uses Nodemailer in <code>server.js</code>. No application changes or provider SDKs are needed.</p>
+<aside><b>New deployment? Choose Amazon SES in Frankfurt.</b> Follow page 2, then page 4. If you already operate an eligible Azure Communication Services Email resource, use page 3 instead, then page 4.</aside>
+<h2>Before you start</h2>
+<ol>
+<li>Choose a sender on a domain you control. The examples use <code>accounts@notify.example.ro</code>. Substitute your own verified address and domain throughout.</li>
+<li>Arrange access to the domain's DNS records, the provider console and the hosting platform's secret settings. Allow outbound TCP 465 for SES or 587 for Azure.</li>
+<li>Set <code>APP_URL</code> to the actual public HTTPS origin, without a trailing slash. Tutorly builds account links from this address, not the SMTP server name.</li>
+</ol>
+<h2>Configure the application</h2>
+<p>Use the production host's environment or secret store. For local testing only, copy <code>.env.example</code> to <code>.env</code> in the project root. Set these common values and add exactly one <code>SMTP_URL</code> from the next two pages.</p>
+<pre>APP_URL=https://tutorly.example.ro
+MAIL_FROM="Tutorly &lt;accounts@notify.example.ro&gt;"</pre>
+<p>In production, also set <code>NODE_ENV=production</code>, <code>OPERATOR_NAME</code>, <code>SUPPORT_EMAIL</code> and the existing 64-hex-character <code>MFA_ENCRYPTION_KEY</code>. Do not replace that key when changing email providers.</p>
+<aside><b>Credentials in URLs:</b> Percent-encode the username and password separately, once. For example, <code>a+b@c</code> becomes <code>a%2Bb%40c</code>. Encode <code>/</code> as <code>%2F</code> and <code>#</code> as <code>%23</code>. Do not encode the whole URL, use an online encoder with real credentials, or commit secrets.</aside>
+<footer>TUTORLY &nbsp; / &nbsp; 28 DEC 2026 <span>01 &nbsp; / &nbsp; 04</span></footer>
+</section>
+<section>
+<header><b>tutorly.</b> OPTION A &nbsp; / &nbsp; AMAZON WEB SERVICES</header>
+<h1>Amazon SES · Frankfurt</h1>
+<p>Use <b>Europe (Frankfurt) / eu-central-1</b> for the identity, sandbox status, SMTP credentials and endpoint. These settings are regional.</p>
+<h2>1 &nbsp; Verify the sending domain</h2>
+<p>Open Amazon SES in the AWS console. Under <b>Configuration → Verified identities → Create identity</b>, choose Domain. Enter your sending domain, for example <code>notify.example.ro</code>, and enable Easy DKIM.</p>
+<p>Publish the DKIM CNAME records exactly as SES provides them. If your DNS provider automatically appends the zone, avoid adding it twice. Wait for the identity to show <b>Verified</b> and DKIM to show <b>Successful</b>.</p>
+<h2>2 &nbsp; Check sender authentication</h2>
+<p>SES handles SPF for its default envelope sender. For a custom MAIL FROM domain, use a separate subdomain and publish the MX and SPF TXT values shown by SES. Do not replace the MX records for your normal inboxes. Check DMARC alignment with the visible From domain using DKIM or aligned SPF.</p>
+<h2>3 &nbsp; Obtain sending access</h2>
+<p>In the sandbox, verify a test recipient as well. In <b>Account dashboard → Request production access</b>, select Transactional, provide the site URL and describe opt-in, account messages, and how you process bounces and complaints. Wait for approval before sending to unverified recipients.</p>
+<h2>4 &nbsp; Create the SMTP credentials</h2>
+<p>Choose <b>SMTP settings → Create SMTP credentials</b>. Create a dedicated sending identity and securely save its SMTP username and password. Do not substitute an AWS console password or a raw AWS secret access key.</p>
+<pre>SMTP_URL=smtps://USER:PASS@email-smtp.eu-central-1.amazonaws.com:465</pre>
+<p>Replace <code>USER</code> and <code>PASS</code> with the encoded SMTP values. Port 465 uses TLS from the start. Keep the verified sender from page 1 and continue to page 4.</p>
+<p class="links"><b>AWS documentation:</b> &nbsp; <a href="https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html">Domain identities</a> · <a href="https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html">SMTP credentials</a> · <a href="https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html">Sandbox exit</a> · <a href="https://docs.aws.amazon.com/ses/latest/dg/smtp-connect.html">TLS</a></p>
+<footer>TUTORLY &nbsp; / &nbsp; PROVIDER SETUP <span>02 &nbsp; / &nbsp; 04</span></footer>
+</section>
+<section>
+<header><b>tutorly.</b> OPTION B &nbsp; / &nbsp; MICROSOFT AZURE</header>
+<h1>Azure SMTP · ACS Email</h1>
+<aside class="warn"><b>Retiring 30 September 2028.</b> Microsoft's <a href="https://learn.microsoft.com/en-us/azure/communication-services/acs-retirement-and-breaking-changes-guide">ACS Email FAQ</a> says new workloads can still onboard for now, but availability may change. For external transactional mail, consider SES (page 2) or Marketplace providers such as Infobip and Telesign. Microsoft 365 High Volume Email is internal-only.</aside>
+<h2>1 &nbsp; Verify and connect the email domain</h2>
+<p>In the Azure portal, open your <b>Email Communication Services</b> resource. Under <b>Provision domains</b>, select the custom domain. Publish the ownership TXT, SPF TXT and both DKIM CNAME records supplied by Azure. Wait for all checks to pass. If an SPF policy already exists at that name, merge the mechanisms into one record.</p>
+<p>In the separate <b>Communication Services</b> resource, open <b>Email → Domains</b> and connect the verified domain. The resources must use compatible data locations. Set <code>MAIL_FROM</code> to a sender listed under the domain's MailFrom addresses. Use the default sender if your preferred alias is not provisioned.</p>
+<h2>2 &nbsp; Link a dedicated Microsoft Entra application</h2>
+<p>In <b>Microsoft Entra ID → App registrations</b>, register a single-tenant application for Tutorly. Create a client secret under <b>Certificates &amp; secrets</b>. Store the secret <b>value</b>, not its ID, and record the expiry date.</p>
+<p>On the Communication Services resource, open <b>Access control (IAM)</b>. Assign the app's service principal the limited custom SMTP role described in Microsoft's guide, or the broader <b>Communication and Email Service Owner</b> role at this resource only.</p>
+<h2>3 &nbsp; Create an SMTP username</h2>
+<p>Under <b>Email → SMTP Usernames</b>, add a username, link it to the Entra app and save. Use that exact username and the client secret value, encoded separately.</p>
+<pre>SMTP_URL=smtp://USER:PASS@smtp.azurecomm.net:587/?requireTLS=true</pre>
+<p>Port 587 requires STARTTLS. Keep <code>requireTLS=true</code>. This is not Microsoft 365 mailbox SMTP; do not use a personal password or an ACS connection string.</p>
+<p class="links"><b>Microsoft Learn:</b> &nbsp; <a href="https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/add-custom-verified-domains">DNS verification</a> · <a href="https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/connect-email-communication-resource">Domain connection</a> · <a href="https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication">IAM and SMTP usernames</a></p>
+<footer>TUTORLY &nbsp; / &nbsp; PROVIDER SETUP <span>03 &nbsp; / &nbsp; 04</span></footer>
+</section>
+<section>
+<header><b>tutorly.</b> BOTH PROVIDERS &nbsp; / &nbsp; RELEASE CHECKS</header>
+<h1>Verify delivery</h1>
+<h2>1 &nbsp; Check SMTP from the application host</h2>
+<p>Run this in PowerShell from the project root with Tutorly's environment or <code>.env</code>. It checks connection, TLS and authentication, not sender approval or inbox placement.</p>
+<pre>@'
+if (require('node:fs').existsSync('.env')) process.loadEnvFile();
+if (!process.env.SMTP_URL) throw Error('SMTP_URL missing');
+const mail = require('nodemailer').createTransport(process.env.SMTP_URL);
+mail.verify().then(() => console.log('SMTP ready')).catch(e => {
+  console.error(e.code, e.responseCode); process.exitCode = 1;
+});
+'@ | node -</pre>
+<h2>2 &nbsp; Send a real test through Tutorly</h2>
+<p>Restart Tutorly (<code>npm start</code> locally). Register a test learner with your own inbox. Check the verification link's HTTPS host, verify the account and sign in. Request a password reset and confirm that email also arrives.</p>
+<p>Check the inbox's original message headers for DKIM and DMARC results. Compare the provider's delivery events with <b>Administration → Queued emails</b>. An empty queue means the SMTP server accepted the message, not that it reached the inbox.</p>
+<h2>3 &nbsp; Troubleshoot by symptom</h2>
+<p><b>Timeout or TLS failure:</b> Check outbound firewall rules, DNS, port and URL scheme. Use implicit TLS on 465 or mandatory STARTTLS on 587. Keep certificate validation enabled.</p>
+<p><b>535 / authentication:</b> Check URL encoding, regional SES credentials or the linked Azure SMTP username, IAM assignment and client secret expiry.</p>
+<p><b>Sender or recipient rejected:</b> Check the From address, SES sandbox and quota, or Azure domain connection and sender alias. For accepted but missing mail, inspect spam, suppression lists, bounces and provider logs.</p>
+<aside><b>Cutover:</b> Tutorly retries queued mail automatically. Review pending mail before switching providers. Keep the previous configuration available for rollback, then retire old credentials after successful delivery. Monitor bounces, complaints and quota usage.</aside>
+<footer>TUTORLY &nbsp; / &nbsp; RELEASE CHECKS <span>04 &nbsp; / &nbsp; 04</span></footer>
+</section></html>

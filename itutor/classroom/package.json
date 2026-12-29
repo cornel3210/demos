@@ -1,0 +1,12 @@
+{
+  "name": "@tutorly/classroom",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": { ".": "./index.js", "./browser": "./browser.js" },
+  "files": ["index.js", "browser.js", "jitsi/compose.yaml", "jitsi/setup.mjs"],
+  "dependencies": {
+    "@daily-co/daily-js": "0.96.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

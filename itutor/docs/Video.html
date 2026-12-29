@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tutorly | Video classrooms: Daily, Jitsi and application integration</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;color:#223e35;font:15px/1.45 Arial,sans-serif}
+section{width:210mm;height:297mm;position:relative;padding:17mm 18mm 24mm;break-after:page}
+section:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1.2px;font-weight:bold}
+header{border-bottom:1px solid #c6d9cd;padding-bottom:12px;margin-bottom:26px}
+header b{font:bold 26px Georgia;letter-spacing:-1px}
+footer{position:absolute;bottom:13mm;left:18mm;right:18mm;border-top:1px solid #c6d9cd;padding-top:12px}
+h1{font:40px/1.1 Georgia;margin:0 0 14px;letter-spacing:-1px}
+h2{font-size:18px;margin:20px 0 5px}
+p{margin:6px 0 11px}
+aside,pre{padding:14px 16px;border-radius:10px;margin:14px 0}
+aside{background:#eaf2df}
+pre{background:#183f35;color:white;font:13px/1.48 Consolas,monospace}
+code{font:14px Consolas,monospace}
+a{color:#17634d;text-underline-offset:3px}
+li{margin:7px 0}ol{padding-left:21px}
+#daily{line-height:1.35}
+.compact{font:13.5px/1.32 Arial,sans-serif;padding-top:14mm}
+.compact header{margin-bottom:18px}.compact h2{margin-top:12px}
+.compact code{font-size:13px}.compact pre{margin:9px 0;padding:11px 14px;font:12.5px/1.32 Consolas,monospace}
+</style>
+<section id="start">
+<header><b>tutorly.</b> VIDEO CLASSROOMS &nbsp; / &nbsp; SETUP GUIDE</header>
+<h1>Choose a video provider</h1>
+<p>Use the same Join button with either a hosted Daily meeting or a Jitsi server you operate. Participants sign in to your site, not to a separate video account.</p>
+<aside><b>Using Tutorly?</b> Follow <a href="#daily">Daily (page 2)</a> or <a href="#jitsi">Jitsi (page 3)</a>, then try the lesson below. Tutorly already includes the module. <br><b>Using another app?</b> Set up a provider first, then connect your <a href="#server">server (page 4)</a> and <a href="#browser">browser (page 5)</a>.</aside>
+<h2>Daily &nbsp; / &nbsp; Hosted video</h2>
+<p>Choose Daily if you want to start without running a media server. You need a Daily account, a domain in its dashboard and a server API key. Budget for usage: two people in a 60-minute call consume 120 participant-minutes.</p>
+<h2>Jitsi &nbsp; / &nbsp; Self-hosted video</h2>
+<p>Choose Jitsi if you want to operate the meeting infrastructure. Plan for a Docker host, bandwidth, DNS, HTTPS, firewall rules and updates. The supplied stack also supports local evaluation without exposing it to the internet.</p>
+<h2>How the switch works</h2>
+<p>Set <code>VIDEO_PROVIDER</code> in the website's server environment. Valid values are <code>daily</code>, <code>jitsi</code> and <code>off</code> (the default). Restart the website after changing settings. Switch between lessons, not during a call. To disable new joins, set <code>off</code> and restart.</p>
+<h2>Try a lesson in Tutorly</h2>
+<ol>
+<li>Have a learner request an <b>Online</b> lesson and the tutor accept it. Use separate browser profiles or devices for the two accounts.</li>
+<li>Both participants open <b>Lessons &rarr; lesson details &rarr; Join classroom</b>. Access opens 10 minutes before the scheduled start and closes 10 minutes after the end.</li>
+<li>Allow device access, unmute and turn on video. Check both directions. The tutor moderates; the learner should not have moderator controls.</li>
+<li>Select <b>Leave classroom</b>. Rejoin from the lesson, not a copied link. Leaving does not mark a lesson complete. If video fails, use private messages.</li>
+</ol>
+<footer>OPERATIONS &amp; DEVELOPMENT <span>01 / 05</span></footer>
+</section>
+<section id="daily">
+<header><b>tutorly.</b> HOSTED VIDEO &nbsp; / &nbsp; DAILY</header>
+<h1>Connect Daily</h1>
+<p>Daily hosts the call. Your server creates private rooms and issues individual tickets. You do not need to create a room manually for each appointment.</p>
+<h2>1 &nbsp; Configure the Daily account</h2>
+<ol>
+<li>Sign in to the <a href="https://dashboard.daily.co/">Daily dashboard</a>. Create or select the domain for this website. Use a separate domain or account for testing where possible.</li>
+<li>Disable recording in the domain settings. Check the account's <a href="https://www.daily.co/pricing/">usage and pricing</a> before inviting participants.</li>
+<li>Open the developer or API keys area. Copy the server API key into your deployment's secret store. Do not put it in client JavaScript, a public build variable or a shared room link.</li>
+</ol>
+<h2>2 &nbsp; Configure the website</h2>
+<p>For Tutorly, edit the root <code>.env</code> beside <code>server.js</code>. Replace the placeholder below. For another app, supply the same variables to its Node process at startup.</p>
+<pre>VIDEO_PROVIDER=daily
+DAILY_API_KEY=replace-with-your-private-api-key</pre>
+<p>Restart Tutorly with <code>npm start</code> after stopping the previous process, or restart the deployed service. No Jitsi containers or Jitsi secrets are required.</p>
+<h2>3 &nbsp; Confirm private access</h2>
+<p>Run the lesson check on page 1. The two accounts should enter the same room. In the dashboard, check that the room is private, limited to two participants and set to expire at the lesson cutoff. A room address alone should not admit a visitor.</p>
+<aside><b>Two different expirations:</b> The ticket allows entry for up to three minutes. An active Daily call continues after ticket expiry. At the room cutoff, Daily ejects participants. Rejoining requires a fresh ticket from your app.</aside>
+<h2>If the room does not open</h2>
+<p>Check the running process has the correct key and outbound HTTPS access to <code>api.daily.co</code>. For a blank frame, confirm the site serves <code>/daily.js</code> as JavaScript and permits <code>https://*.daily.co</code> in its frame policy. For missing audio or video, check browser permissions and network restrictions.</p>
+<p><a href="https://docs.daily.co/reference/rest-api/rooms/create-room">Daily room settings</a> &nbsp; / &nbsp; <a href="https://docs.daily.co/reference/rest-api/meeting-tokens/create-meeting-token">Meeting tokens</a></p>
+<footer><a href="#start">BACK TO PROVIDER CHOICE</a> <span>02 / 05</span></footer>
+</section>
+<section id="jitsi" class="compact">
+<header><b>tutorly.</b> SELF-HOSTED VIDEO &nbsp; / &nbsp; JITSI</header>
+<h1>Deploy the Jitsi stack</h1>
+<p>Use Node 24+, Docker with Linux containers and Compose v2. Run commands in <code>classroom/jitsi</code>. Choose one setup per directory. The helper writes a private <code>.env</code> and refuses to overwrite it. If already configured, skip the setup command.</p>
+<h2>Option A &nbsp; / &nbsp; Local evaluation</h2>
+<pre>node setup.mjs
+docker compose up -d
+docker compose ps</pre>
+<p>Open <code>https://localhost:8843</code> on the same machine. Trust the development certificate locally before embedding. A direct visit does not grant meeting access. With Tutorly dependencies installed, run <code>node test\jitsi.smoke.js</code> from the project root to check both roles in Edge with simulated devices.</p>
+<h2>Option B &nbsp; / &nbsp; Production host</h2>
+<p>Point a dedicated DNS name to the host. Replace both examples below with your meeting origin (no trailing slash) and public media IPv4 address. Allow TCP 443 and forward UDP 10000 to the bridge. Keep internal service ports private.</p>
+<pre>node setup.mjs https://meet.example.com 203.0.113.10
+docker compose up -d
+docker compose ps</pre>
+<p>Terminate HTTPS on the same host. This Caddy example proxies all paths and WebSockets. Replace both hostnames. If multiple sites embed calls, list their HTTPS origins separated by spaces after <code>frame-ancestors</code>. Keep query strings and referrers out of logs.</p>
+<pre>meet.example.com {
+  header Content-Security-Policy "frame-ancestors https://app.example.com"
+  reverse_proxy 127.0.0.1:8800
+}</pre>
+<h2>Both options &nbsp; / &nbsp; Connect the website</h2>
+<p>Set the first line below in the <b>website's</b> environment. Copy the other three values exactly from the <b>Jitsi host's</b> generated <code>.env</code>. Keep bridge and Jicofo passwords on the host.</p>
+<pre>VIDEO_PROVIDER=jitsi
+JITSI_URL=https://meet.example.com
+JITSI_APP_ID=classroom
+JITSI_APP_SECRET=replace-with-generated-secret</pre>
+<p>Restart the website. Test page 1 from two networks in production. If entry fails, check the issuer, secret, clocks and WebSocket proxy. If users join but cannot hear each other, check UDP 10000, NAT and <code>JVB_ADVERTISE_IPS</code>. Restricted networks may require TURN, which is not included. Stop this stack with <code>docker compose down</code>.</p>
+<footer><a href="#start">BACK TO PROVIDER CHOICE</a> <span>03 / 05</span></footer>
+</section>
+<section id="server" class="compact">
+<header><b>tutorly.</b> OTHER APPLICATIONS &nbsp; / &nbsp; SERVER</header>
+<h1>Connect a Node application</h1>
+<p>The package needs Node 24+ but not Tutorly, IdentityHub or a particular database. This example uses Express and ES modules. Run <code>npm pack</code> in <code>classroom</code>, copy the resulting archive to the other project's root, then run:</p>
+<pre>npm install ./tutorly-classroom-1.0.0.tgz</pre>
+<h2>1 &nbsp; Select the provider and expose browser assets</h2>
+<p>Load the server variables from page 2 or 3 before calling the factory. Register these routes on your Express app before its catch-all route. Never serve the entire package directory.</p>
+<pre>import { createClassroom, browserPath, dailyPath }
+  from '@tutorly/classroom';
+
+const video = createClassroom(process.env);
+if (video.join) {
+  app.get('/classroom.js', (req, res) =&gt; res.sendFile(browserPath));
+  if (video.provider === 'daily')
+    app.get('/daily.js', (req, res) =&gt; res.sendFile(dailyPath));
+}</pre>
+<h2>2 &nbsp; Issue access from a protected route</h2>
+<p><b>Supply your own</b> <code>requireUser</code>, <code>csrf</code> and <code>eligible</code> helpers. The last must reject inactive users, nonparticipants, cancelled or unconfirmed meetings and requests outside the join window. Return the current appointment and its persisted room ID only on success.</p>
+<pre>app.post('/meetings/:id/join', requireUser, csrf, async (req, res) =&gt; {
+  if (!video.join) return res.sendStatus(404);
+  const meeting = await eligible(req, video.provider);
+  const access = await video.join({
+    room: meeting.room, userId: req.user.id, name: req.user.displayName,
+    moderator: req.user.id === meeting.hostId,
+    closesAt: meeting.cutoffMs
+  });
+  const current = await eligible(req, video.provider);
+  if (current.room !== meeting.room) return res.sendStatus(409);
+  res.set('Cache-Control', 'no-store').json(access);
+});</pre>
+<p>Use a stable user ID of at most 36 characters and a cutoff in Unix <b>milliseconds</b>. Generate the room with <code>randomBytes(20).toString('hex')</code> from <code>node:crypto</code>. Enforce one room per appointment, schedule version and provider in the database so concurrent joins agree.</p>
+<aside>Derive roles and room IDs on the server. Rate-limit joins and handle errors without logging tickets. Use separate credentials for unrelated apps: a server with the signing key can grant moderator access.</aside>
+<footer><a href="#browser">NEXT: BROWSER INTEGRATION</a> <span>04 / 05</span></footer>
+</section>
+<section id="browser" class="compact">
+<header><b>tutorly.</b> OTHER APPLICATIONS &nbsp; / &nbsp; BROWSER</header>
+<h1>Embed the call</h1>
+<p>Only render these controls for an eligible meeting when video is enabled. Use a secure website origin (HTTPS or localhost). Supply the meeting ID and your site's CSRF token in the page template. The example uses a same-origin session cookie.</p>
+<h2>1 &nbsp; Add controls and size the frame</h2>
+<pre>&lt;button id="join" data-id="123"&gt;Join meeting&lt;/button&gt;
+&lt;button id="leave" disabled&gt;Leave meeting&lt;/button&gt;
+&lt;div id="meeting"&gt;&lt;/div&gt;
+&lt;p id="status" role="status"&gt;&lt;/p&gt;
+&lt;script type="module" src="/meeting.js"&gt;&lt;/script&gt;</pre>
+<p>In your stylesheet, set <code>#meeting, #meeting iframe { width:100%; height:70vh; border:0 }</code>. Allow same-origin scripts and set CSP <code>frame-src</code> to the server's <code>video.frameOrigin</code>. Permit camera, microphone and screen sharing in your site's permissions policy.</p>
+<h2>2 &nbsp; Serve this browser module as /meeting.js</h2>
+<p>Render a <code>meta</code> element named <code>csrf-token</code> with the current token in its <code>content</code> attribute. Match the header name to your middleware.</p>
+<pre>import { mount } from '/classroom.js';
+const $ = id =&gt; document.getElementById(id);
+const join = $('join'), exit = $('leave');
+let leave;
+function reset() { join.disabled = false; exit.disabled = true; }
+join.onclick = async () =&gt; {
+  join.disabled = true;
+  $('status').textContent = '';
+  try {
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    const url = `/meetings/${encodeURIComponent(join.dataset.id)}/join`;
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'X-CSRF-Token': csrf.content }
+    });
+    if (!res.ok) throw Error();
+    leave = await mount($('meeting'), await res.json(), { onLeave: reset });
+    exit.disabled = false;
+  } catch {
+    reset();
+    $('status').textContent = 'Cannot join. Check access and retry.';
+  }
+};
+exit.onclick = () =&gt; leave?.();
+window.addEventListener('pagehide', () =&gt; leave?.());</pre>
+<p>Keep tickets in memory. Recheck access periodically and call <code>leave()</code> on sign-out, navigation or lost access. Cancellation stops new issuance, not outstanding tickets. Jitsi token expiry does not disconnect independent clients. Do not count ticket issuance as attendance.</p>
+<footer><a href="#start">BACK TO PROVIDER CHOICE</a> <span>05 / 05</span></footer>
+</section>
+</html>
