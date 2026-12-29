@@ -1,0 +1,22 @@
+# Development overlay: adds a local mail sink so signup emails can be read at http://localhost:8025
+# Usage: docker compose -f compose.yaml -f compose.dev.yaml up --build
+services:
+  web:
+    environment:
+      ALLOW_IMPERSONATION: "1"
+      SEED_DEMO: "1"
+  devmail:
+    build:
+      context: ./devmail
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+  identityhub:
+    depends_on:
+      - devmail
+    environment:
+      EMAIL_PROVIDER: smtp
+      SMTP_URL: smtps://devmail:465?tls.rejectUnauthorized=false
+      MAIL_FROM: directory@localhost.test

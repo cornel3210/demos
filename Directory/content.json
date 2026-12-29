@@ -1,0 +1,19 @@
+{
+  "site": "directory",
+  "storage": { "provider": "local", "file": "data/content.sqlite" },
+  "profile": [],
+  "postings": {
+    "business": [
+      { "key": "title", "label": "Business name", "required": true },
+      { "key": "category", "label": "Type of business", "type": "select", "required": true,
+        "options": ["Dentist", "Veterinarian", "Lawyer", "Doctor", "Accountant", "Physiotherapist"] },
+      { "key": "city", "label": "City", "required": true },
+      { "key": "address", "label": "Street address" },
+      { "key": "phone", "label": "Phone" },
+      { "key": "email", "label": "Public contact email", "type": "email" },
+      { "key": "website", "label": "Website (https://…)" },
+      { "key": "hours", "label": "Opening hours" },
+      { "key": "description", "label": "About the business", "type": "longtext" }
+    ]
+  }
+}

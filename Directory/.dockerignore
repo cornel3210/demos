@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!server.js
+!directory.js
+!integration.js
+!members.js
+!demo.js
+!content.json
+!content/
+!content/*.js
+!identityhub/
+!identityhub/client.js
+!public/
+!public/**

@@ -1,0 +1,6 @@
+{
+  "name": "devmail",
+  "private": true,
+  "type": "module",
+  "dependencies": { "smtp-server": "3.13.6", "mailparser": "3.7.1" }
+}
