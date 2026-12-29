@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FoodHub • Livrare în București</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside id="demo" hidden></aside>
+    <header>
+      <nav class="wrap">
+        <a class="logo" href="/" aria-label="FoodHub">
+          <svg viewBox="0 0 52 42" aria-hidden="true">
+            <path
+              d="M10 27a18 18 0 0 1 36 0M6 33h42M26 5h5M4 15h7M1 21h6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M19 21q2-5 7-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="3.5"
+            /></svg
+          >Food<span>Hub</span>
+        </a>
+        <button data-do="location" id="location"></button>
+        <label class="search"
+          ><i data-lucide="search"></i
+          ><input
+            id="search"
+            type="search"
+            placeholder="Caută restaurante sau preparate"
+            aria-label="Caută restaurante sau preparate"
+        /></label>
+        <button data-do="account" id="account"></button>
+        <button data-do="basket" class="primary" id="basket"></button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section id="promotions" aria-labelledby="offersTitle" hidden>
+        <div class="bar">
+          <h2 id="offersTitle">Promoții și reduceri</h2>
+          <select id="offerCategory" aria-label="Categoria promoțiilor" aria-controls="offers"></select>
+          <div class="row" id="offerControls">
+            <button data-do="prevOffer" aria-label="Promoțiile anterioare" class="outline">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <button data-do="nextOffer" aria-label="Promoțiile următoare" class="outline">
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div id="offers"></div>
+        <div id="emptyOffers" class="box" hidden>
+          <p role="status">Nu mai sunt promoții în categoria selectată.</p>
+          <button data-do="allOffers">Vezi toate promoțiile</button>
+        </div>
+      </section>
+      <section class="hero">
+        <div class="promo">
+          <h1>Poftă mare,<br /><em>timp puțin?</em></h1>
+          <p>Preparatele preferate, direct la ușa ta.</p>
+          <a class="primary" href="#restaurants">Vezi restaurantele <i data-lucide="arrow-right"></i></a>
+        </div>
+        <svg class="rays" viewBox="0 0 85 84" aria-hidden="true">
+          <path
+            d="M8 53 31 68M26 19 45 55M65 7 62 51"
+            fill="none"
+            stroke="#ffcd46"
+            stroke-width="8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </section>
+      <div id="categories" class="scroll"></div>
+      <section id="restaurants">
+        <div class="bar">
+          <h2 id="title">Restaurante</h2>
+          <div class="row">
+            <button class="outline" data-do="favorites" aria-label="Favorite" id="favorites">
+              <i data-lucide="heart"></i>
+            </button>
+            <button class="outline" data-do="filters" id="filters">
+              <i data-lucide="sliders-horizontal"></i> Filtre
+            </button>
+          </div>
+        </div>
+        <div id="grid"></div>
+      </section>
+    </main>
+    <footer class="wrap bar">
+      <b>FoodHub · București</b
+      ><button id="partner" data-do="business"><i data-lucide="store"></i> Pentru restaurante</button>
+    </footer>
+    <dialog aria-labelledby="modalTitle">
+      <div id="panel"></div>
+      <p id="error" role="alert"></p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
