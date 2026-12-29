@@ -1,0 +1,87 @@
+export type Mode = "buy" | "rent";
+import type { PropertyDetailsByType, ImportedPropertyDetailsByType, PropertyType, ListingTerms } from "./property-model";
+export type { PropertyType } from "./property-model";
+export type Listing = {
+  schemaVersion: 2;
+  id: string;
+  mode: Mode;
+  price: number | null;
+  market: "us" | "ro";
+  terms: ListingTerms;
+  migration?: { generatedFields: string[] };
+  imported?: { sourceUrl: string; missingFields: string[] };
+  address: string | null;
+  neighborhood: string;
+  city: string | null;
+  zip: string | null;
+  lat: number | null;
+  lng: number | null;
+  photos: string[];
+  description: string;
+  highlights: string[];
+  tag: string;
+  daysListed: number;
+  broker: string;
+  status: "active" | "withdrawn";
+  owner?: PublicProfile;
+  isSample?: boolean;
+} & { [K in PropertyType]: { type: K; details: PropertyDetailsByType[K] | ImportedPropertyDetailsByType[K] } }[PropertyType];
+export type CompleteListing = Listing & {
+  price: number; address: string; city: string; zip: string; lat: number; lng: number;
+} & { [K in PropertyType]: { type: K; details: PropertyDetailsByType[K] } }[PropertyType];
+export type PublicProfile = {
+  id: string; name: string; role: Role; avatarUrl: string; headline: string;
+  bio: string; website: string; languages: string; company: string;
+  licenseNumber: string; licenseRegion: string; serviceAreas: string;
+  specialties: string; yearsExperience: number | null;
+};
+export type SearchFilters = {
+  market: "us" | "ro";
+  mode: Mode;
+  q: string;
+  min: number | null;
+  max: number | null;
+  rooms: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  type: PropertyType | "";
+  pets: boolean;
+  attributes: Record<string, string | { min: number | null; max: number | null }>;
+  vat: "" | ListingTerms["vat"]["status"];
+  sort: "recommended" | "price-asc" | "price-desc" | "newest";
+  bounds: [number, number, number, number] | null;
+};
+export type Role = "admin" | "broker" | "user";
+export type Profile = {
+  name: string; phone: string; location: string; bio: string;
+  avatarUrl: string; headline: string; website: string; languages: string;
+  contactPreference: "in-app" | "email" | "phone";
+  lookingFor: "exploring" | "buy" | "rent" | "sell" | "let";
+  preferredAreas: string; budgetMin: number | null; budgetMax: number | null;
+  budgetCurrency?: "USD" | "EUR";
+  moveDate: string; preferredBeds: number | null;
+  company: string; licenseNumber: string; licenseRegion: string;
+  serviceAreas: string; specialties: string; yearsExperience: number | null;
+};
+export type User = Profile & { id: string; email: string; role: Role; isFictional: boolean };
+export type Impersonator = { id: string; name: string; email: string };
+export type SavedSearch = { id: string; name: string; query: string; createdAt: string };
+export type Lead = {
+  id: string;
+  listingId: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  kind: "contact" | "tour";
+  tourDate: string | null;
+  status: "new" | "contacted" | "closed";
+  createdAt: string;
+};
+export type Message = { id: number; senderId: string; body: string; createdAt: string };
+export type Conversation = {
+  id: string; listingId: string; address: string; mode: Mode;
+  status: Listing["status"]; photo: string; other: Pick<PublicProfile, "id" | "name" | "avatarUrl">;
+  lastMessage: string; updatedAt: string; unread: number;
+};
+export type ConversationDetail = { conversation: Conversation; messages: Message[]; hasOlder: boolean };

@@ -1,0 +1,123 @@
+HOMEATLAS / IMOBILIARE - RESTORE INSTRUCTIONS
+
+This archive contains the application source, its configuration, a consistent
+SQLite database backup, uploaded and sample photos, and the image-import tool.
+It does not contain node_modules or generated build files.
+
+1. EXTRACT THE ARCHIVE
+
+Extract imobiliare.zip into a writable location on the destination server.
+The ZIP contains an imobiliare folder. Keep its directory structure intact,
+including the hidden .env.local file.
+
+Example project location: C:\sites\imobiliare
+The commands below are for PowerShell, run from the project folder:
+
+    Set-Location C:\sites\imobiliare
+
+2. INSTALL PREREQUISITES
+
+Install Node.js 22.13 or newer; Node.js 24 is recommended. npm is included.
+Check:
+
+    node --version
+    npm --version
+
+For importing new listing photos, also install Python 3 with pip, then run:
+
+    python -m pip install -r .\imagetranform\requirements.txt
+    python .\imagetranform\transform.py --help
+
+Python is not required just to display existing listings and photos.
+The Python dependencies are Pillow, NumPy, and OpenCV.
+
+3. PRESERVE DATA AND CHECK CONFIGURATION
+
+Keep these restored paths:
+
+    data\homeatlas.sqlite   Accounts, listings, messages, and import records
+    data\media\            All uploaded photos and the samples subfolder
+    .env.local             Application settings and initial admin credentials
+
+The SQLite backup is self-contained; source WAL/SHM files are not required.
+Do not replace it with an empty database or run a storage migration for this
+same-provider restore. The existing database retains account passwords.
+
+The supplied .env.local uses the Romanian market and this database path.
+It also points to the bundled transformer:
+
+    HOMEATLAS_DB=data/homeatlas.sqlite
+    HOMEATLAS_MARKET=ro
+    HOMEATLAS_IMAGE_TRANSFORM_SCRIPT=imagetranform\transform.py
+
+SQLite and local photo storage are the defaults when their provider/runtime
+settings are omitted. Review .env.example for additional supported settings.
+Run the application with the project folder as its working directory.
+Ensure its service account can read the project and write to data and .next.
+
+If Python has another executable name or location, set
+HOMEATLAS_IMAGE_TRANSFORM_PYTHON in .env.local accordingly.
+On Linux, change the transformer setting to imagetranform/transform.py and
+use commands and filesystem permissions appropriate to that operating system.
+
+4. INSTALL APPLICATION DEPENDENCIES AND BUILD
+
+    npm ci
+    npm run build
+
+An internet connection is needed to download dependencies.
+All sample photos are already included; no sample-photo import is needed.
+
+5. START AND VERIFY
+
+    npm start
+
+Open http://127.0.0.1:3000 on the server. Confirm that existing listings,
+photos, and account login work.
+
+For remote access, configure a reverse proxy such as IIS, nginx, or Caddy
+to forward your public site to 127.0.0.1:3000. npm start binds to loopback
+by default. Configure HTTPS and the domain on the proxy.
+Set up a service/process manager to run npm start from the project folder
+and restart it after server reboots.
+
+If enabling external authentication, configure HOMEATLAS_APP_URL for the new
+public origin and update the providers' registered callback URLs. Those
+providers, SMTP, cloud databases, and Blob storage are not provisioned by ZIP.
+The supplied configuration uses local authentication and local persistence.
+
+6. OPTIONAL: ENABLE NEW LISTING IMPORTS
+
+Install Google Chrome on Windows for the default visible browser control.
+For Chromium instead, install its browser and required system dependencies:
+
+    npx playwright install --with-deps chromium
+
+Then set HOMEATLAS_IMPORT_BROWSER_CHANNEL=chromium in .env.local and restart.
+The visible browser opens on the application server, not the visitor's PC.
+Interactive imports require a graphical desktop/display and a single
+application process or process affinity.
+
+The bundled imagetranform\transform.py and its Python dependencies are required
+for new imported photos. Browser profiles can be recreated; they were not
+included in this archive. Existing listings/photos need no browser installation.
+
+The Dockerfile does not install Python, the transformer dependencies, or a
+graphical desktop. Provision those separately if running imports in a container.
+See README.md and deploy\ for the separate Docker/AKS deployment instructions.
+
+7. ONLINE SERVICES AND FUTURE BACKUPS
+
+Maps fetch styles and tiles from OpenFreeMap. Approximate visitor location
+uses GeoJS by default. New listing imports access their source sites and photo
+hosts. Existing uploaded photos are served from the restored local files.
+
+For future backups, stop application writes and back up the database and
+data\media together. Never discard a nonempty SQLite WAL when copying a live
+database; use a consistent SQLite backup or a clean application shutdown.
+
+The archive includes .env.local credentials and application data. Transfer
+and store it privately. Keep data on durable storage, not an ephemeral disk.
+
+For architecture, maintenance commands, and cloud deployment options, read
+README.md. The original project was not modified to create this archive.

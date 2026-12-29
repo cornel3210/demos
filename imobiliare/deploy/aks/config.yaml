@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homeatlas-config
+data:
+  HOMEATLAS_RUNTIME: aks
+  HOMEATLAS_MARKET: us
+  HOMEATLAS_GEOLOCATION: geojs
+  HOMEATLAS_AUTH_PROVIDER: local
+  HOMEATLAS_SOCIAL_PROVIDERS: ""
+  HOMEATLAS_APP_URL: https://homeatlas.example.com
+  HOMEATLAS_STORAGE_PROVIDER: cosmos
+  HOMEATLAS_COSMOS_ENDPOINT: https://YOUR-COSMOS-ACCOUNT.documents.azure.com
+  HOMEATLAS_COSMOS_DATABASE: homeatlas
+  HOMEATLAS_COSMOS_CONTAINER: records
+  HOMEATLAS_BLOB_ENDPOINT: https://YOUR-STORAGE-ACCOUNT.blob.core.windows.net
+  HOMEATLAS_BLOB_CONTAINER: photos
+  AZURE_TOKEN_CREDENTIALS: WorkloadIdentityCredential

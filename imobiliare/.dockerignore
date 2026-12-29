@@ -1,0 +1,12 @@
+node_modules
+.next
+.container
+data
+.env*
+!.env.example
+.git
+test-results
+playwright-report
+*.tsbuildinfo
+*.docx
+*.pdf

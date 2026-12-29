@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#eaf1e6"/>
+  <path d="M0 130 210 75 520 155 800 85V500H0Z" fill="#bfd0ad"/>
+  <path d="m0 360 300-190 500 130v95L340 260 0 465Z" fill="#e3d7be"/>
+  <path d="m280 180 260 60-100 170-250-80Z" fill="#8fab74" stroke="#fff" stroke-width="8" stroke-dasharray="18 12"/>
+  <g fill="#58744c"><circle cx="100" cy="185" r="42"/><circle cx="650" cy="190" r="50"/><circle cx="700" cy="415" r="35"/></g>
+  <text x="400" y="460" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#375732">ILLUSTRATIVE / ILUSTRATIV</text>
+</svg>

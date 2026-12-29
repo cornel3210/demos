@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: homeatlas
+spec:
+  ingressClassName: replace-with-ingress-class
+  tls:
+    - hosts:
+        - homeatlas.example.com
+      secretName: homeatlas-tls
+  rules:
+    - host: homeatlas.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homeatlas
+                port:
+                  name: http
