@@ -1,0 +1,30 @@
+{
+  "storage": { "provider": "local", "file": "data/motorlane-ro.sqlite" },
+  "profile": [
+    {"key":"name","label":"Nume"},
+    {"key":"email","label":"E-mail"}
+  ],
+  "seller": [
+    {"key":"contact","label":"E-mail de contact (public)"}
+  ],
+  "postings": {
+    "car": [
+      {"key":"make","label":"Marcă"},
+      {"key":"model","label":"Model"},
+      {"key":"price","label":"Preț (RON)"},
+      {"key":"km","label":"Kilometraj (km)"},
+      {"key":"year","label":"An de fabricație"},
+      {"key":"zip","label":"Cod poștal"},
+      {"key":"photo","label":"Fotografia mașinii"},
+      {"key":"body","label":"Caroserie","options":["SUV","Berlină","Pick-up","Coupé","Hatchback","Cabriolet","Break","Monovolum","Altele"]},
+      {"key":"fuel","label":"Combustibil","options":["Benzină","Electric","Hibrid","Motorină","GPL","Altele"]},
+      {"key":"transmission","label":"Cutie de viteze","options":["Automată","Manuală"]},
+      {"key":"description","label":"Descriere"}
+    ],
+    "parts": [
+      {"key":"title","label":"Denumire piesă","type":"text","required":true},
+      {"key":"condition","label":"Stare","type":"select","options":["Nouă","Utilizată"],"required":true},
+      {"key":"amount","label":"Preț (RON)","type":"number"}
+    ]
+  }
+}

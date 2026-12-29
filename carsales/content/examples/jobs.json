@@ -1,0 +1,15 @@
+{
+  "site": "jobs-board",
+  "storage": { "provider": "local", "file": "data/jobs.sqlite" },
+  "profile": [
+    { "key": "department" },
+    { "key": "email", "type": "email", "required": true }
+  ],
+  "postings": {
+    "vacancy": [
+      { "key": "title", "required": true },
+      { "key": "location", "type": "select", "options": ["Remote", "Hybrid", "On site"], "required": true },
+      { "key": "salary", "type": "number" }
+    ]
+  }
+}

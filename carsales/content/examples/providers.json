@@ -1,0 +1,6 @@
+{
+  "local": { "provider": "local", "file": "data/library.sqlite" },
+  "supabase": { "provider": "supabase", "schema": "library_content" },
+  "azure": { "provider": "azure", "schema": "library_content" },
+  "amazon": { "provider": "amazon", "schema": "library_content" }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@site-kit/content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "exports": {".": "./site.js", "./examples/*.json": "./examples/*.json"},
+  "files": ["site.js", "fields.js", "records.js", "messages.js", "images.js", "storage.js", "examples", "site.test.js"],
+  "scripts": {"test":"node --test site.test.js", "example":"node examples/run.js"},
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1195.0",
+    "@azure/storage-blob": "12.34.0",
+    "pg": "8.23.1",
+    "sharp": "^0.34.3"
+  }
+}

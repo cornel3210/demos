@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#598ce7"/><stop offset=".59" stop-color="#ffc49c"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#102456"/><stop offset=".32" stop-color="#152f69"/>
+      <stop offset=".7" stop-color="#20448b" stop-opacity="0"/>
+    </linearGradient>
+    <path id="tree" d="M0 0l-5 17h2l-6 14h4l-8 16h5l-9 18h15v8h4v-8h15L8 47h5L5 31h4L3 17h2Z"/>
+    <g id="grove"><use href="#tree"/><use href="#tree" transform="translate(16 17) scale(.8)"/><use href="#tree" transform="translate(31 7) scale(.9)"/><use href="#tree" transform="translate(47 -10) scale(1.2)"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v240H0z"/>
+  <circle cx="899" cy="79" r="45" fill="#ffecbf"/>
+  <path fill="#ffdec3" opacity=".6" d="M754 62l59-5 17 2 44 3zm170-18 52-4 10 2 36 2zm-100 35 44-4 20 4z"/>
+  <path fill="#827fae" d="M489 123 657 41l50 29 29-8 60 35 19-4 32 11 26-11 23 7 81-36 18 2 76-45 129 85v134H489Z"/>
+  <path fill="#5169a4" d="M410 115 611 15l47 30 22-4 90 56 58 11 62 13 97-36 27 2 76-40 36 11 74-47v229H410Z"/>
+  <path fill="#2e5092" d="M459 90 688 63l87 48 106 25 84-26 65-9 97-43 73 22v160H459Z"/>
+  <g fill="#193971">
+    <use href="#grove" transform="translate(703 70) scale(.8)"/><use href="#grove" transform="translate(750 92) scale(.63)"/>
+    <use href="#grove" transform="translate(789 109) scale(.4)"/><use href="#grove" transform="translate(979 98) scale(.47)"/>
+    <use href="#grove" transform="translate(1008 77) scale(.68)"/><use href="#grove" transform="translate(1050 51)"/>
+    <path d="M450 86 701 95Q820 142 900 129L1200 62V240H450Z"/>
+  </g>
+  <path fill="#fac091" d="M889 124q95 1 16 13t227 103H734q-22-70 149-104 83-11 6-12"/>
+  <path fill="#485787" d="M889 124q90 2 11 13t199 103H771q-22-70 116-104 76-11 2-12"/>
+  <g fill="#0c2454">
+    <use href="#grove" transform="translate(1062 65) scale(1.4)"/><use href="#grove" transform="translate(1131 17) scale(1.8)"/>
+    <use href="#grove" transform="translate(633 28) scale(1.7)"/>
+    <path d="M0 66 700 101 853 149 710 240H0Zm935 75 265-54v153h-49Z"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h1200v240H0z"/>
+</svg>

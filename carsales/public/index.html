@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Motorlane | Mașini de vânzare în România</title>
+  <link rel="icon" href="/drive.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div id="demoBar" hidden><span></span><button type="button" id="exitDemo">Înapoi la administrare</button></div>
+  <header><nav>
+    <button class="logo" id="home" aria-label="Motorlane – Acasă">
+      <svg width="41" height="32" viewBox="0 0 41 32" fill="#245afa"><path d="M0 28 11 4h8L8 28zm12 0L23 4h8L20 28zm12 0 8-17 8 17z"/></svg>Motorlane
+    </button>
+    <button id="browse" class="active">Mașini</button>
+    <button id="saved" aria-label="Salvate"><i data-icon="heart"></i>Salvate</button>
+    <span class="spacer"></span>
+    <button id="alerts" aria-label="Notificări" hidden><i data-icon="bell"></i><b></b></button>
+    <button id="account"><i data-icon="circle-user-round"></i><span>Intră în cont</span></button>
+    <button id="sell" class="primary"><i data-icon="plus"></i>Vinde mașina</button>
+  </nav></header>
+  <main>
+    <form id="search">
+      <section class="hero">
+        <h1>Găsește-ți următoarea mașină</h1>
+        <div class="bar">
+          <label><i data-icon="search"></i><input type="search" aria-label="Marcă sau model" name="q" maxlength="100" placeholder="Caută după marcă, model sau an"></label>
+          <label><i data-icon="map-pin"></i><input aria-label="Cod poștal" name="zip" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Cod poștal"></label>
+          <select aria-label="Rază de căutare" name="radius">
+            <option value="5">Până la 5 km</option><option value="10">Până la 10 km</option>
+            <option value="25">Până la 25 km</option><option value="50" selected>Până la 50 km</option>
+            <option value="100">Până la 100 km</option><option value="250">Până la 250 km</option>
+            <option value="500">Până la 500 km</option>
+          </select>
+          <button class="primary">Caută</button>
+        </div>
+      </section>
+      <div class="layout">
+        <aside>
+          <div class="row"><h2><i data-icon="sliders-horizontal"></i>Filtre</h2><button type="button" class="link" id="resetFilters">Resetează</button></div>
+          <div class="area">
+            <label>Județ<select name="county"><option value="">Toate județele</option></select></label>
+            <label id="cityFilter">Localitate<input name="city" list="cities" placeholder="Toate localitățile" autocomplete="off"></label>
+            <label id="townFilter" hidden>Localitate<select id="town"></select></label>
+            <datalist id="cities"></datalist>
+            <label id="sectorFilter" hidden>Sector<select name="sectorId"></select></label>
+          </div>
+          <div id="filters"></div>
+          <button class="primary wide">Aplică filtrele</button>
+        </aside>
+        <section class="results">
+          <div class="toolbar">
+            <h2>Mașini de vânzare <span id="count"></span></h2>
+            <button type="button" id="toggle"><i data-icon="sliders-horizontal"></i>Filtre</button>
+            <button type="button" id="save"><i data-icon="bookmark-plus"></i>Salvează căutarea</button>
+            <select id="sort" aria-label="Sortează rezultatele">
+              <option value="latest">Anunțuri recente</option><option value="price">Preț crescător</option>
+              <option value="high">Preț descrescător</option><option value="km">Kilometraj redus</option>
+              <option value="year">An descrescător</option><option value="distance" disabled>Cele mai apropiate</option>
+            </select>
+          </div>
+          <p id="error" role="alert"></p>
+          <div id="grid" class="grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </form>
+  </main>
+  <footer>Coduri poștale și coordonate adaptate din <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Distanțele sunt aproximative.</footer>
+  <dialog><button id="close" aria-label="Închide"><i data-icon="x"></i></button><div id="panel"></div><p role="alert" id="problem"></p></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

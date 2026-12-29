@@ -1,0 +1,23 @@
+{
+  "name": "motorlane",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "docs:content": "node make-guide.mjs",
+    "docs:setup": "node make-setup.mjs"
+  },
+  "dependencies": {
+    "@site-kit/content": "file:content",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@simplewebauthn/server": "14.2.1",
+    "nodemailer": "10.6.7",
+    "otpauth": "9.6.0",
+    "qrcode": "1.5.4",
+    "express": "^5.1.0",
+    "lucide-static": "^1.0.0"
+  },
+  "devDependencies": {"playwright": "^1.55.0", "@electric-sql/pglite": "0.6.4"}
+}
