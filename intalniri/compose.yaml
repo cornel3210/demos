@@ -1,0 +1,99 @@
+services:
+  plusone:
+    depends_on:
+      identityhub:
+        condition: service_healthy
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 768m
+    cpus: 2
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - plusone-data:/var/lib/plusone
+      - identity-socket:/run/identityhub:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    environment:
+      STORAGE_BACKEND: ${PHOTO_STORAGE:-local}
+      S3_BUCKET: ${PHOTO_S3_BUCKET:-}
+      S3_REGION: ${PHOTO_S3_REGION:-}
+      S3_ENDPOINT: ${PHOTO_S3_ENDPOINT:-}
+      S3_PREFIX: ${PHOTO_S3_PREFIX:-plusone}
+      S3_FORCE_PATH_STYLE: ${PHOTO_S3_FORCE_PATH_STYLE:-true}
+      S3_ACCESS_KEY_ID: ${PHOTO_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${PHOTO_S3_SECRET_ACCESS_KEY:-}
+      S3_SESSION_TOKEN: ${PHOTO_S3_SESSION_TOKEN:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      REQUEST_PERIOD: ${REQUEST_PERIOD:-week}
+      REQUEST_LIMIT: ${REQUEST_LIMIT:-2}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      SITE_ID: plusone
+  identityhub:
+    build:
+      context: ./identityhub
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 768m
+    cpus: 2
+    volumes:
+      - identity-data:/var/lib/identityhub
+      - identity-socket:/run/identityhub
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    environment:
+      STORAGE_BACKEND: ${REVIEW_STORAGE:-local}
+      S3_BUCKET: ${REVIEW_S3_BUCKET:-}
+      S3_REGION: ${REVIEW_S3_REGION:-}
+      S3_ENDPOINT: ${REVIEW_S3_ENDPOINT:-}
+      S3_PREFIX: ${REVIEW_S3_PREFIX:-plusone}
+      S3_FORCE_PATH_STYLE: ${REVIEW_S3_FORCE_PATH_STYLE:-true}
+      S3_ACCESS_KEY_ID: ${REVIEW_S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${REVIEW_S3_SECRET_ACCESS_KEY:-}
+      S3_SESSION_TOKEN: ${REVIEW_S3_SESSION_TOKEN:-}
+      SITE_ID: plusone
+      SITE_NAME: PlusOne
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY_BASE64: ${APPLE_PRIVATE_KEY_BASE64:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MFA_POLICY: ${MFA_POLICY:-optional}
+      TRUSTED_DEVICE_DAYS: ${TRUSTED_DEVICE_DAYS:-30}
+      ACTION_LIMITS: '{"create":6,"pitch":30,"message":120,"report":8,"inquire":10,"ask":30,"answer":45}'
+      REPEATED_TEXT_ACTIONS: pitch,inquire,ask
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-auto}
+      SES_REGION: ${SES_REGION:-}
+      SES_SMTP_USER: ${SES_SMTP_USER:-}
+      SES_SMTP_PASSWORD: ${SES_SMTP_PASSWORD:-}
+      SUPABASE_AUTH_URL: ${SUPABASE_AUTH_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+volumes:
+  plusone-data:
+  identity-data:
+  identity-socket:

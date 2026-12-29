@@ -1,0 +1,30 @@
+{
+  "name": "plusone-nyc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "demo": "node server.js --demo"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1195.0",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "lucide": "^1.93.0",
+    "nodemailer": "10.6.7",
+    "qrcode": "^1.5.4",
+    "sharp": "0.35.6",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "jose": "6.3.1",
+    "otpauth": "9.6.0"
+  }
+}

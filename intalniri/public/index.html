@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbfaf7" />
+    <title>PlusOne — Discover events in New York</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/passkeys.js"></script>
+    <script defer src="/local.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a href="#discover" class="brand" aria-label="PlusOne home">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <g transform="rotate(-13 22 22)">
+              <path
+                fill="currentColor"
+                d="M7 6h30a5 5 0 0 1 5 5v7a4 4 0 0 0 0 8v7a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-7a4 4 0 0 0 0-8v-7a5 5 0 0 1 5-5Z"
+              />
+              <path stroke="white" stroke-width="4" stroke-linecap="round" d="M19 15v14m-7-7h14" />
+              <path stroke="white" stroke-width="2" stroke-dasharray="3 3" d="M32 8v28" />
+            </g></svg
+          >PlusOne
+        </a>
+        <nav></nav>
+        <div id="account"></div>
+      </div>
+    </header>
+    <main class="wrap" id="main"><p>Finding events…</p></main>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+RESTORE THE EXISTING INTALNIRI / PLUSONE INSTALLATION
+
+These two archives are a matched backup of the existing Docker volumes:
+
+    intalniri_plusone-data.tar.gz
+    intalniri_identity-data.tar.gz
+
+Both services were stopped together for backup. Every archive was compared
+against its source volume, and both primary SQLite databases passed integrity
+checks. The original services were restarted and their health checks passed.
+The archives contain the complete volume contents, including encryption keys,
+the application testing database, and any SQLite sidecar files.
+
+Restore BOTH archives together. Never initialize the application between the
+two restores, regenerate its keys, or restore only one database.
+This backup used local upload storage for both services.
+
+TRANSFER
+
+Copy the entire intalniri project folder, including .env and this backups
+directory, to the destination server. Installed dependencies are not included;
+Docker image builds reinstall them from the supplied package-lock.json files.
+The archives contain private account data and keys; keep them private.
+
+The commands below are PowerShell examples. Install Docker with Compose
+2.24.4 or newer, supporting Linux containers, and run from the project folder:
+
+    Set-Location C:\sites\intalniri
+    $backup = (Resolve-Path .\backups\existing-installation).Path
+
+VERIFY THE TRANSFER
+
+    Get-FileHash "$backup\intalniri_plusone-data.tar.gz" -Algorithm SHA256
+    Get-FileHash "$backup\intalniri_identity-data.tar.gz" -Algorithm SHA256
+
+Compare the results with SHA256SUMS.txt.
+
+PRESERVE THE EXISTING INSTALLATION SETTINGS
+
+The source installation used:
+
+    Compose project: intalniri
+    PUBLIC_ORIGIN: http://localhost:3000
+    SITE_ID: plusone
+    PHOTO_STORAGE: local
+    REVIEW_STORAGE: local
+
+Keep the original public origin and site ID. IdentityHub binds its database
+to the installation, and passkeys are tied to the hostname. Changing the
+origin is not part of this restore procedure. PUBLIC_ORIGIN defaults to the
+value above in compose.yaml. Preserve any existing mail/provider settings.
+
+RESTORE INTO A NEW, EMPTY INSTALLATION
+
+Use these commands only on the destination server, not the original server.
+If destination volumes already contain data, stop here: do not overlay the
+backup onto them or delete them as part of this procedure.
+
+Build the two images and create containers/volumes WITHOUT starting services:
+
+    docker compose -p intalniri build
+    docker compose -p intalniri create --no-build
+
+The destination volumes are intalniri_plusone-data and intalniri_identity-data.
+The identity-socket volume is disposable and is created by Compose.
+
+Check that BOTH data volumes are empty. Each command must succeed:
+
+    docker compose -p intalniri run --rm --no-deps --user 1000:1000 --entrypoint /bin/sh plusone -c 'test -z "$(ls -A /var/lib/plusone)"'
+    docker compose -p intalniri run --rm --no-deps --user 1000:1000 --entrypoint /bin/sh identityhub -c 'test -z "$(ls -A /var/lib/identityhub)"'
+
+Restore the archives using one-off tar processes, NOT application servers:
+
+    docker compose -p intalniri run --rm --no-deps --user 1000:1000 --entrypoint /bin/tar --volume "${backup}:/backup:ro" plusone --extract --gzip --no-same-owner --same-permissions --file /backup/intalniri_plusone-data.tar.gz --directory /var/lib/plusone
+    docker compose -p intalniri run --rm --no-deps --user 1000:1000 --entrypoint /bin/tar --volume "${backup}:/backup:ro" identityhub --extract --gzip --no-same-owner --same-permissions --file /backup/intalniri_identity-data.tar.gz --directory /var/lib/identityhub
+
+Run both commands successfully before proceeding. They restore file contents
+and permissions as the application's UID/GID 1000.
+
+START AND VERIFY
+
+    docker compose -p intalniri up -d --wait
+    docker compose -p intalniri ps
+    Invoke-WebRequest http://localhost:3000/health
+
+Open http://localhost:3000 on the destination server and verify existing
+account login, profiles, messages, and photos. Use existing operator
+credentials and passkeys; do not enroll a new operator for this restore.
+Consult README.md for email delivery, proxy configuration, and operation.
+
+Do not use docker compose down -v: it deletes persistent volumes.
+Do not use compose.demo.yaml to restore existing users; demo data is temporary.
+
+LINUX
+
+Use equivalent shell commands and an absolute backup directory path for the
+bind mount. Keep the same Compose project, service names, UID/GID, origin,
+and archive pair. Docker manages Linux file ownership within the volumes.
