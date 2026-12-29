@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Verify your sign-in — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="form-panel">
+<span class="eyebrow">EMAIL SECOND FACTOR</span><h1>Check your email to finish signing in.</h1>
+<p>Enter the eight-digit code sent to your verified email address. It expires after ten minutes, works once, and is valid only in this browser session.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Verify and continue</button></form>
+<p>Need a code? Request one below. Requesting a replacement invalidates the previous code in this session.</p>
+<form method="post" action="{% url 'email_mfa_send' %}">{% csrf_token %}<button class="button secondary">Send a new code</button></form>
+<p class="muted">Email verification at registration does not replace this sign-in check. Verification lasts at most twelve hours in this session. No authenticator app is required for member accounts.</p>
+{% if debug_email_mfa %}<p class="muted">Local development: emails appear in the server console; fictional example.invalid addresses do not receive real mail.</p>{% endif %}
+</div></section>{% endblock %}

@@ -1,0 +1,19 @@
+{
+  "site": "community-library",
+  "storage": { "provider": "local", "file": "data/library.sqlite" },
+  "profile": [
+    { "key": "branch", "label": "Home branch", "type": "select", "options": ["Central", "East"] },
+    { "key": "contact", "type": "email" }
+  ],
+  "postings": {
+    "book": [
+      { "key": "title", "required": true },
+      { "key": "author", "required": true },
+      { "key": "year", "type": "number" }
+    ],
+    "request": [
+      { "key": "title", "required": true },
+      { "key": "notes" }
+    ]
+  }
+}

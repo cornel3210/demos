@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Verify administrator MFA — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="form-panel">
+<span class="eyebrow">SECOND FACTOR</span><h1>Verify your authenticator.</h1>
+<p>Enter a fresh six-digit authenticator code or an unused recovery code. Codes can only be used once. Verification lasts at most twelve hours in this session.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Verify and continue</button></form>
+<p class="muted">Lost your authenticator and recovery codes? Contact the deployment operator for an audited recovery. Password reset does not remove MFA.</p>
+</div></section>{% endblock %}

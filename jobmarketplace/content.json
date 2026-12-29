@@ -1,0 +1,249 @@
+{
+  "site": "worklane",
+  "storage": {
+    "provider": "local",
+    "file": "data/marketplace.sqlite"
+  },
+  "profile": [
+    {
+      "key": "headline",
+      "label": "Professional headline",
+      "maxLength": 120
+    },
+    {
+      "key": "location",
+      "label": "Location"
+    },
+    {
+      "key": "skills",
+      "label": "Skills"
+    },
+    {
+      "key": "bio",
+      "label": "About you",
+      "maxLength": 3000
+    }
+  ],
+  "jobFields": [
+    {
+      "key": "title",
+      "label": "Job title",
+      "required": true,
+      "maxLength": 120
+    },
+    {
+      "key": "company",
+      "label": "Company or poster",
+      "required": true
+    },
+    {
+      "key": "category",
+      "label": "Category",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Technology",
+        "Design & creative",
+        "Writing & translation",
+        "Marketing",
+        "Business & admin",
+        "Home & trades",
+        "Care & community",
+        "Hospitality",
+        "Other"
+      ]
+    },
+    {
+      "key": "location",
+      "label": "Location",
+      "required": true
+    },
+    {
+      "key": "workplace",
+      "label": "Work arrangement",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Remote",
+        "Hybrid",
+        "On-site"
+      ]
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "required": true,
+      "maxLength": 10000
+    },
+    {
+      "key": "skills",
+      "label": "Skills (comma-separated)"
+    },
+    {
+      "key": "payMin",
+      "label": "Minimum pay",
+      "type": "number"
+    },
+    {
+      "key": "payMax",
+      "label": "Maximum pay",
+      "type": "number"
+    },
+    {
+      "key": "currency",
+      "label": "Currency",
+      "type": "select",
+      "required": true,
+      "options": [
+        "USD",
+        "EUR",
+        "GBP",
+        "RON",
+        "CAD",
+        "AUD"
+      ]
+    },
+    {
+      "key": "payPeriod",
+      "label": "Pay basis",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Fixed",
+        "Hourly",
+        "Monthly",
+        "Yearly"
+      ]
+    },
+    {
+      "key": "duration",
+      "label": "Expected duration"
+    },
+    {
+      "key": "deadline",
+      "label": "Apply by (YYYY-MM-DD)"
+    }
+  ],
+  "postings": {
+    "task": [],
+    "small_contract": [],
+    "medium_contract": [],
+    "large_contract": [],
+    "full_time": [],
+    "part_time": [],
+    "temporary": [],
+    "internship": [],
+    "service": [
+      {
+        "key": "title",
+        "label": "Service headline",
+        "required": true,
+        "maxLength": 120
+      },
+      {
+        "key": "company",
+        "label": "Business or provider name",
+        "required": true
+      },
+      {
+        "key": "providerType",
+        "label": "Provider type",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Individual",
+          "Small business"
+        ]
+      },
+      {
+        "key": "category",
+        "label": "Service category",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Garden & landscaping",
+          "Home renovation",
+          "Plumbing",
+          "Electrical",
+          "Cleaning",
+          "Painting & decorating",
+          "Carpentry",
+          "Roofing",
+          "Moving & delivery",
+          "Handyman",
+          "Appliance repair",
+          "Pet & child care",
+          "Lessons & tutoring",
+          "Other services"
+        ]
+      },
+      {
+        "key": "location",
+        "label": "Service area (city or region)",
+        "required": true
+      },
+      {
+        "key": "workplace",
+        "label": "Where the work happens",
+        "type": "select",
+        "required": true,
+        "options": [
+          "At customer's location",
+          "At my premises",
+          "Remote"
+        ]
+      },
+      {
+        "key": "description",
+        "label": "Describe your services",
+        "required": true,
+        "maxLength": 10000
+      },
+      {
+        "key": "skills",
+        "label": "Services offered (comma-separated)"
+      },
+      {
+        "key": "credentials",
+        "label": "Licences, insurance and credentials",
+        "maxLength": 500
+      },
+      {
+        "key": "yearsExperience",
+        "label": "Years of experience",
+        "type": "number"
+      },
+      {
+        "key": "payMin",
+        "label": "Rate from",
+        "type": "number"
+      },
+      {
+        "key": "payMax",
+        "label": "Rate up to",
+        "type": "number"
+      },
+      {
+        "key": "payPeriod",
+        "label": "Pricing basis",
+        "type": "select",
+        "required": true,
+        "options": [
+          "Hourly",
+          "Fixed",
+          "Daily",
+          "Per visit",
+          "Quote on request"
+        ]
+      },
+      {
+        "key": "duration",
+        "label": "Availability"
+      },
+      {
+        "key": "deadline",
+        "label": "Available until (YYYY-MM-DD)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Verify your email — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="panel">
+<span class="eyebrow">ONE MORE STEP</span><h1>Check your inbox.</h1>
+<p>Confirm the email address for your account before posting, connecting, or accessing your dashboard. Administrators will then enroll or verify their authenticator.</p>
+<p>Verification emails are sent to <strong>{{ user.email }}</strong>. Links expire after 24 hours and work once. Check your spam folder if you don't see the message.</p>
+<form method="post" action="{% url 'email_resend' %}">{% csrf_token %}<button class="button">Resend verification email</button></form>
+<p class="muted">Local development emails appear in the server console. Production uses the configured email provider.</p>
+</div></section>{% endblock %}

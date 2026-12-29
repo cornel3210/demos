@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover ambitious startups. Find mentors, funding introductions, cofounders and collaborators on Launchpad.">
+  <title>{% block title %}Launchpad — Build something that matters{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'hub.css' %}">
+  <script src="{% static 'hub.js' %}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% if request.impersonating %}
+<div class="support-banner"><strong>READ-ONLY SUPPORT VIEW</strong> Viewing as {{ user.username }}. Private conversations and account actions are blocked.
+  <form method="post" action="{% url 'support_stop' %}">{% csrf_token %}<button>End impersonation</button></form>
+</div>
+{% endif %}
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">L<span></span></span>launchpad<span class="brand-dot">.</span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main navigation">
+      <a href="{% url 'startups' %}">Discover startups</a>
+      <a href="{% url 'opportunities' %}">Opportunities</a>
+      <a href="{% url 'members' %}">Community</a>
+    </nav>
+    <div class="account-nav">
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      {% if not request.impersonating %}
+      {% if not user.email_verified %}<a href="{% url 'email_pending' %}">Verify email</a>{% endif %}
+      <a href="{% url 'inbox' %}">Inbox</a>
+      <a class="notification-link" href="{% url 'notifications' %}" aria-label="Notifications, {{ unread_count }} unread">Updates{% if unread_count %}<span class="counter">{{ unread_count }}</span>{% endif %}</a>
+      {% if user.is_staff or user.is_superuser %}<a href="{% url 'moderation' %}">Admin</a><a href="{% url 'mfa_manage' %}">Security</a>{% else %}<a href="{% url 'email_mfa_manage' %}">Security</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button">Log out</button></form>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a><a class="button small" href="{% url 'register' %}">Join the community <span aria-hidden="true">&nearr;</span></a>
+    {% endif %}
+    </div>
+  </div>
+</header>
+<main id="main">
+{% if messages %}<div class="container flash-wrap" aria-live="polite">{% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div><a class="brand" href="{% url 'home' %}">launchpad<span class="brand-dot">.</span></a><p>A little ambition. The right people.<br>Something extraordinary.</p></div>
+    <div><h3>Explore</h3><a href="{% url 'startups' %}">Startups</a><a href="{% url 'opportunities' %}">Opportunities</a><a href="{% url 'members' %}">Community</a></div>
+    <div><h3>Get started</h3><a href="{% url 'startup_new' %}">Share your startup</a><a href="{% url 'register' %}">Create an account</a><a href="{% url 'login' %}">Member login</a></div>
+    <div class="footer-note"><span class="eyebrow">BUILT FOR THE BUILDERS</span><p>Funding opportunities facilitate introductions only. Launchpad does not handle investments or payments.</p></div>
+  </div>
+  <div class="container footer-bottom"><span>&copy; {% now "Y" %} Launchpad</span><span>Ideas grow better together.</span></div>
+</footer>
+</body>
+</html>

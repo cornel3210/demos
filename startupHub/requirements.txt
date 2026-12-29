@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+whitenoise>=6.9,<7
+waitress>=3.0,<4
+psycopg[binary]>=3.2,<4
+django-otp>=1.6,<2
+cryptography>=46,<47
+qrcode>=8,<9

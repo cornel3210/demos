@@ -1,0 +1,7 @@
+node_modules/
+identityhub/node_modules/
+vendor/content/node_modules/
+public/app.bundle.js
+data/
+.env
+*.tgz

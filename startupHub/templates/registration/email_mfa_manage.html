@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Account security — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="form-panel">
+<span class="eyebrow">ACCOUNT SECURITY</span><h1>Email multi-factor authentication</h1>
+{% if user.email_mfa_enabled %}
+<p><strong>Email MFA is enabled.</strong> After password login, enter a single-use code sent to your verified email address.</p>
+<p>To turn it off, confirm your password below. Your current session must already be verified with an email code. Other signed-in sessions will be revoked.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="disable">{{ form.as_p }}<button class="button">Disable email MFA</button></form>
+{% else %}
+<p><strong>Email MFA is disabled.</strong> It is optional for member accounts and off by default.</p>
+<p>Confirm your password to receive an eight-digit code at your verified email address. MFA is enabled only after you confirm that code. Other signed-in sessions will be revoked.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="enable">{{ form.as_p }}<button class="button">Enable email MFA</button></form>
+{% endif %}
+<p class="muted">Administrator accounts use mandatory authenticator MFA instead; this setting cannot disable administrator protection.</p>
+</div></section>{% endblock %}

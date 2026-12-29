@@ -1,0 +1,7 @@
+FROM worklane-identityhub AS identity
+FROM worklane-web
+COPY --from=identity /opt/identityhub ./identityhub
+COPY --from=browser-tests browser-harness.js ./test/browser-harness.js
+COPY content.json ./
+ENV WORKLANE_BROWSER_TEST=1 BROWSER_TEST_BIND=0.0.0.0
+CMD ["node", "test/browser-harness.js"]

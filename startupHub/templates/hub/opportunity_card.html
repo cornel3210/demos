@@ -1,0 +1,7 @@
+<article class="opportunity-card">
+  <div class="card-top"><span class="kind-icon">{{ opportunity.kind|first }}</span><span class="tag">{{ opportunity.kind }}</span></div>
+  <h3><a href="{% url 'opportunity_detail' opportunity.pk %}">{{ opportunity.title }}</a></h3>
+  <p>{{ opportunity.description|truncatechars:135 }}</p>
+  <div class="card-meta">{{ opportunity.startup.name }} <span>•</span> {{ opportunity.startup.location }}</div>
+  <div class="card-footer"><span>{% if opportunity.budget %}{{ opportunity.budget }}{% else %}Let's talk{% endif %}</span><a href="{% url 'opportunity_detail' opportunity.pk %}">View request &nearr;</a></div>
+</article>

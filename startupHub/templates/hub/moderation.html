@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Moderation console — Launchpad{% endblock %}
+{% block content %}
+<section class="container section">
+  <span class="eyebrow">ADMINISTRATION</span>
+  <h1 class="page-title">Keep the community moving.</h1>
+  <p>Every moderation and support action is recorded with your identity and reason.</p>
+  <a class="arrow-link" href="{% url 'admin:index' %}">Open read-only operational inspector &nearr;</a>
+
+  <h2 class="subheading">Pending startups ({{ pending.paginator.count }})</h2>
+  <div class="moderation-grid">
+  {% for startup in pending %}
+    <article class="panel">
+      <h3><a href="{% url 'startup_detail' startup.pk %}">{{ startup.name }}</a></h3><p>{{ startup.tagline }}</p><small>By {{ startup.owner.username }}</small>
+      <form method="post" action="{% url 'moderate' 'startup' startup.pk %}">{% csrf_token %}
+        <label for="reason-p-{{ startup.pk }}">Review reason</label><textarea id="reason-p-{{ startup.pk }}" name="reason" minlength="10" required rows="2"></textarea>
+        <div class="form-actions"><button class="button small" name="action" value="approved">Approve</button><button class="button secondary small" name="action" value="hidden">Hide</button></div>
+      </form>
+    </article>
+  {% empty %}<div class="empty"><p>No startups awaiting review.</p></div>{% endfor %}
+  </div>
+  {% include "hub/pagination.html" with page_obj=pending page_parameter="pending_page" pagination_label="Pending startups pages" %}
+
+  <h2 class="subheading">Open reports ({{ reports.paginator.count }})</h2>
+  <div class="moderation-grid">
+  {% for report in reports %}
+    <article class="panel">
+      <span class="tag">Report {{ report.pk }} · {{ report.target_ref }}</span>
+      <h3>{% if report.startup %}<a href="{% url 'startup_detail' report.startup.pk %}">{{ report.target_label }}</a>{% elif report.opportunity %}<a href="{% url 'opportunity_detail' report.opportunity.pk %}">{{ report.target_label }}</a>{% else %}{{ report.target_label }} <small>(deleted content)</small>{% endif %}</h3>
+      <p>{{ report.reason }}</p><small>Reported by {{ report.reporter.username|default:"Deleted account" }}</small>
+      <details><summary>Captured content snapshot</summary><p class="message-text">{{ report.content_snapshot }}</p></details>
+      <form method="post" action="{% url 'moderate' 'report' report.pk %}">{% csrf_token %}
+        <label for="reason-r-{{ report.pk }}">Resolution reason</label><textarea id="reason-r-{{ report.pk }}" name="reason" minlength="10" required rows="2"></textarea>
+        <button class="button small" name="action" value="resolved">Resolve report</button>
+      </form>
+    </article>
+  {% empty %}<div class="empty"><p>No open reports.</p></div>{% endfor %}
+  </div>
+  {% include "hub/pagination.html" with page_obj=reports page_parameter="reports_page" pagination_label="Reports pages" %}
+
+  <h2 class="subheading">Published and hidden listings ({{ listings.paginator.count }})</h2>
+  <form class="filter-bar" method="get"><div class="grow"><label for="listing-q">Find listing or owner</label><input id="listing-q" name="listing_q" value="{{ request.GET.listing_q }}"></div><button class="button">Search listings</button></form>
+  <div class="moderation-grid">
+  {% for startup in listings %}
+    <article class="panel">
+      <span class="tag">{{ startup.get_status_display }}</span><h3><a href="{% url 'startup_detail' startup.pk %}">{{ startup.name }}</a></h3>
+      <form method="post" action="{% url 'moderate' 'startup' startup.pk %}">{% csrf_token %}
+        <label for="reason-l-{{ startup.pk }}">Reason</label><textarea name="reason" id="reason-l-{{ startup.pk }}" required minlength="10" rows="2"></textarea>
+        <button class="button secondary small" name="action" value="{% if startup.status == 'approved' %}hidden{% else %}approved{% endif %}">{% if startup.status == "approved" %}Hide listing{% else %}Publish listing{% endif %}</button>
+      </form>
+    </article>
+  {% empty %}<p class="muted">No matching reviewed listings.</p>{% endfor %}
+  </div>
+  {% include "hub/pagination.html" with page_obj=listings page_parameter="listings_page" pagination_label="Reviewed listings pages" %}
+
+  <h2 class="subheading">Opportunities ({{ opportunities.paginator.count }})</h2>
+  <form class="filter-bar" method="get"><div class="grow"><label for="opportunity-q">Find opportunity or startup</label><input id="opportunity-q" name="opportunity_q" value="{{ request.GET.opportunity_q }}"></div><button class="button">Search opportunities</button></form>
+  <div class="moderation-grid">
+  {% for opportunity in opportunities %}
+    <article class="panel">
+      <span class="tag">{% if opportunity.moderation_closed %}Admin closed{% elif opportunity.is_open %}Open{% else %}Owner closed{% endif %}</span>
+      <h3><a href="{% url 'opportunity_detail' opportunity.pk %}">{{ opportunity.title }}</a></h3><p>{{ opportunity.startup.name }}</p>
+      <form method="post" action="{% url 'moderate' 'opportunity' opportunity.pk %}">{% csrf_token %}
+        <label for="reason-o-{{ opportunity.pk }}">Moderation reason</label><textarea id="reason-o-{{ opportunity.pk }}" name="reason" minlength="10" required rows="2"></textarea>
+        <button class="button secondary small" name="action" value="{% if opportunity.moderation_closed %}reopen{% else %}close{% endif %}">{% if opportunity.moderation_closed %}Reopen request{% else %}Close request{% endif %}</button>
+      </form>
+    </article>
+  {% empty %}<p class="muted">No matching opportunities.</p>{% endfor %}
+  </div>
+  {% include "hub/pagination.html" with page_obj=opportunities page_parameter="opportunities_page" pagination_label="Opportunities pages" %}
+
+  <h2 class="subheading">Member management &amp; support ({{ users_page.paginator.count }})</h2>
+  <form method="get" class="filter-bar"><div class="grow"><label for="q">Find username</label><input id="q" name="q" value="{{ request.GET.q }}"></div><button class="button">Search members</button></form>
+  <div class="moderation-grid">
+  {% for member in users_page %}
+    <article class="panel">
+      <h3>{{ member.username }}</h3><span class="tag">{% if member.is_active %}Active{% else %}Suspended{% endif %}</span>
+      <form method="post" action="{% url 'moderate' 'user' member.pk %}">{% csrf_token %}
+        <label for="reason-u-{{ member.pk }}">Account action reason</label><textarea name="reason" id="reason-u-{{ member.pk }}" required minlength="10" rows="2"></textarea>
+        <button class="button secondary small" name="action" value="{% if member.is_active %}suspend{% else %}activate{% endif %}">{% if member.is_active %}Suspend account{% else %}Reactivate account{% endif %}</button>
+      </form>
+      {% if member.is_active %}<a class="arrow-link" href="{% url 'impersonate' member.pk %}">Start read-only support view &nearr;</a>{% endif %}
+    </article>
+  {% empty %}<p class="muted">No members match.</p>{% endfor %}
+  </div>
+  {% include "hub/pagination.html" with page_obj=users_page pagination_label="Member management pages" %}
+
+  <h2 class="subheading">Audit events ({{ audit.paginator.count }})</h2>
+  <form class="filter-bar" method="get"><div class="grow"><label for="audit-q">Find action, actor, or target</label><input id="audit-q" name="audit_q" value="{{ request.GET.audit_q }}"></div><button class="button">Search audit trail</button></form>
+  <div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Reason</th></tr></thead><tbody>
+  {% for event in audit %}<tr><td>{{ event.created_at|date:"Y-m-d H:i" }}</td><td>{{ event.actor.username|default:"Deleted account" }}</td><td>{{ event.action }}</td><td>{{ event.target }}</td><td>{{ event.reason }}</td></tr>
+  {% empty %}<tr><td colspan="5">No matching audit events.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include "hub/pagination.html" with page_obj=audit page_parameter="audit_page" pagination_label="Audit trail pages" %}
+</section>
+{% endblock %}

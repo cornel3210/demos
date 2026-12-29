@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Save your recovery codes — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="panel">
+<span class="eyebrow">SAVE THESE NOW</span><h1>Your one-time recovery codes.</h1>
+<p>These codes are shown only in this response. Copy or print them and store them offline securely. Each code works once if your authenticator is unavailable. Do not share them.</p>
+<ul class="recovery-codes">{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+<p>Refreshing or resubmitting does not display these codes again. You can generate replacements from administrator security settings with your password and a fresh second factor.</p>
+<a class="button" href="{{ continue_url }}">Continue to Launchpad</a>
+</div></section>{% endblock %}

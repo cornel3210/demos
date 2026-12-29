@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Set up administrator MFA — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="form-panel">
+<span class="eyebrow">ADMINISTRATOR SECURITY</span><h1>Protect your administrator account.</h1>
+<p>Administrator accounts require an authenticator app and a verified email. Password authentication alone never grants access to administration.</p>
+{% if key %}
+<h2>Connect your authenticator</h2><p>Scan this QR code with an authenticator app, or enter the setup key manually. Use time-based codes, SHA-1, six digits, and a 30-second period.</p>
+<img class="mfa-qr" src="{% url 'mfa_qr' %}" alt="Authenticator enrollment QR code">
+<p>Manual setup key: <code class="secret-key">{{ key }}</code></p>
+<p class="muted">Enrollment expires in ten minutes. Keep this setup key private; it is not displayed after confirmation.</p>
+<form method="post" action="{% url 'mfa_confirm' %}">{% csrf_token %}{{ confirmation_form.as_p }}<button class="button">Confirm authenticator</button></form>
+{% else %}
+{% if expired %}<div class="flash error">Enrollment expired. Confirm your password to create a new setup key.</div>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Begin authenticator enrollment</button></form>
+{% endif %}
+</div></section>{% endblock %}

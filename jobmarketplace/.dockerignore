@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+data
+.env
+.git
+test
+identityhub/*
+!identityhub/client.js
+public/app.bundle.js

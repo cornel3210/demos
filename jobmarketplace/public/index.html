@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174f3a">
+  <meta name="description" content="Find meaningful work, from a quick task to your next full-time role. Post jobs and connect directly on Worklane.">
+  <title>Worklane | Good work starts here</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.bundle.js"></script>
+</head>
+<body>
+  <div id="impersonation-banner" class="impersonation-banner" role="status" hidden></div>
+  <header class="header">
+    <a class="brand" href="#browse" aria-label="Worklane home"><span class="brand-mark">w</span>worklane<span class="brand-dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#browse" class="nav-link active">Find work</a>
+      <a href="#services" class="nav-link">Hire a service</a>
+      <a href="#mine" class="nav-link" data-member hidden>My listings</a>
+      <a href="#messages" class="nav-link" data-member hidden>Messages <span id="unread" class="badge" hidden></span></a>
+      <a href="#saved" class="nav-link" data-member hidden>Saved</a>
+    </nav>
+    <div class="header-actions"><button class="button ghost" id="account-button">Sign in</button><button class="button primary" id="post-button">+ Post or advertise</button></div>
+  </header>
+  <main id="main"></main>
+  <footer><a class="brand small" href="#browse">worklane.</a><p>A little task. A big opportunity. Your next chapter.</p><span>Real people. Meaningful work.</span></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><button class="modal-close" aria-label="Close dialog">X</button><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

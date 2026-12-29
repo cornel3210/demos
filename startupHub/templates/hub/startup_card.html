@@ -1,0 +1,8 @@
+<article class="startup-card">
+  <div class="card-top"><span class="startup-logo tone-{{ forloop.counter0|divisibleby:2|yesno:'one,two' }}">{{ startup.name|first|upper }}</span><span class="tag">{{ startup.stage }}</span></div>
+  <div class="card-meta">{{ startup.sector }} <span>•</span> {{ startup.location }}</div>
+  <h3><a href="{% url 'startup_detail' startup.pk %}">{{ startup.name }}</a></h3>
+  <p>{{ startup.tagline }}</p>
+  {% if startup.needs %}<div class="needs"><span>LOOKING FOR</span><p>{{ startup.needs|truncatechars:90 }}</p></div>{% endif %}
+  <div class="card-footer"><span>By {{ startup.owner.profile.name|default:startup.owner.username }}</span><a href="{% url 'startup_detail' startup.pk %}" aria-label="Explore {{ startup.name }}">Explore &nearr;</a></div>
+</article>

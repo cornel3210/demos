@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Confirm your email — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="panel">
+<span class="eyebrow">WELCOME TO LAUNCHPAD</span><h1>Confirm your email.</h1>
+<p>Click below to confirm ownership of the email address associated with this verification link. Opening the link alone does not change your account.</p>
+<form method="post">{% csrf_token %}<button class="button">Verify email and continue</button></form>
+</div></section>{% endblock %}

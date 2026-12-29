@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Administrator MFA settings — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="form-panel">
+<span class="eyebrow">ACCOUNT SECURITY</span><h1>Your authenticator is active.</h1><p>MFA is mandatory for administrators and cannot be disabled through the website.</p>
+<p><strong>{{ remaining }}</strong> unused recovery code{{ remaining|pluralize }} remain. Store them offline in a safe place.</p>
+<h2>Generate new recovery codes</h2><p>Confirm your password and a fresh authenticator or recovery code. This replaces every existing recovery code, including unused ones.</p>
+<form method="post" action="{% url 'mfa_recovery_regenerate' %}">{% csrf_token %}{{ form.as_p }}<button class="button">Replace recovery codes</button></form>
+</div></section>{% endblock %}

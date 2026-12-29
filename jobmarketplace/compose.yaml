@@ -1,0 +1,53 @@
+services:
+  identityhub:
+    build:
+      context: ./identityhub
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SITE_ID: worklane
+      SITE_NAME: Worklane
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-off}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SES_REGION: ${SES_REGION:-}
+      SES_SMTP_USER: ${SES_SMTP_USER:-}
+      SES_SMTP_PASSWORD: ${SES_SMTP_PASSWORD:-}
+      SUPABASE_AUTH_URL: ${SUPABASE_AUTH_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      MFA_POLICY: ${MFA_POLICY:-optional}
+      ACTION_LIMITS: '{"publish":12,"message":120,"update":60}'
+      REPEATED_TEXT_ACTIONS: message
+    volumes:
+      - identity-data:/var/lib/identityhub
+      - identity-api:/run/identityhub
+    tmpfs: [/tmp]
+  web:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      identityhub:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      SITE_ID: worklane
+      CONTENT_CONFIG: /app/content.json
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - marketplace-data:/app/data
+      - identity-api:/run/identityhub:ro
+      - ./content.json:/app/content.json:ro
+    tmpfs: [/tmp]
+volumes:
+  identity-data:
+  identity-api:
+  marketplace-data:

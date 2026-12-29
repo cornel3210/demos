@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero container">
+  <div class="hero-copy">
+    <div class="pill"><span class="live-dot"></span> YOUR NEXT CHAPTER STARTS HERE</div>
+    <h1>Big ideas.<br>Right people.<br><span class="accent">Real momentum.</span></h1>
+    <p class="hero-description">A home for people building something new. Share your startup, find your people, and turn your next big idea into your next big thing.</p>
+    <div class="hero-actions"><a class="button" href="{% url 'startups' %}">Explore startups <span aria-hidden="true">&nearr;</span></a><a class="button secondary" href="{% url 'startup_new' %}">Share your startup <span aria-hidden="true">+</span></a></div>
+    <div class="social-proof"><div class="avatar-stack"><span>A</span><span>M</span><span>J</span><span>S</span></div><div><strong>Built for founders. Open to everyone.</strong><small>Mentors, investors, collaborators &amp; curious minds.</small></div></div>
+  </div>
+  <div class="hero-art" aria-label="Connect ideas, founders, and opportunities">
+    <span class="orb orb-one"></span><span class="orb orb-two"></span>
+    <div class="art-grid"></div>
+    <div class="floating-label label-top"><span class="live-dot"></span> Ideas in motion</div>
+    <div class="art-card card-back"><span class="mini-icon blue">N</span><strong>The next big thing</strong><p>Starts with a conversation.</p></div>
+    <div class="art-card card-front"><div class="art-card-top"><span class="mini-icon lime">↗</span><span class="tag">OPEN TO CONNECT</span></div><h2>Your idea.<br>Unlimited possibility.</h2><p>Find the missing piece.</p><div class="art-tags"><span>Mentorship</span><span>Funding</span><span>Co-builders</span></div><div class="art-card-bottom"><div class="tiny-avatars"><span>F</span><span>M</span><span>C</span></div><strong>Better, together <span>↗</span></strong></div></div>
+    <div class="floating-label label-bottom"><span class="star">✳</span><div><strong>Make meaningful connections</strong><small>One introduction can change everything.</small></div></div>
+  </div>
+</section>
+<section class="stats-strip"><div class="container stats-grid"><div><strong>{{ startup_count }}</strong><span>Startups to discover</span></div><div><strong>{{ member_count }}</strong><span>People building the future</span></div><div><strong>{{ opportunity_count }}</strong><span>Open opportunities</span></div><div class="stats-motto">Small beginnings.<br><strong>Extraordinary possibilities.</strong></div></div></section>
+<section class="container section">
+  <div class="section-heading"><div><span class="eyebrow">THE NEXT WAVE</span><h2>Meet the startups moving forward.</h2><p>Fresh perspectives. Ambitious founders. Something worth being part of.</p></div><a class="arrow-link" href="{% url 'startups' %}">Discover all startups &nearr;</a></div>
+  <div class="chips"><a class="chip active" href="{% url 'startups' %}">All startups</a><a class="chip" href="{% url 'startups' %}?sector=AI+%26+ML">AI &amp; ML</a><a class="chip" href="{% url 'startups' %}?sector=Climate">Climate</a><a class="chip" href="{% url 'startups' %}?sector=Fintech">Fintech</a><a class="chip" href="{% url 'startups' %}?sector=Health">Health</a><a class="chip" href="{% url 'startups' %}?sector=SaaS">SaaS</a></div>
+  <div class="card-grid">{% for startup in startups %}{% include "hub/startup_card.html" %}{% empty %}<div class="empty"><h3>The next wave starts with you.</h3><p>Be the first to share what you're building.</p><a class="button" href="{% url 'startup_new' %}">Post a startup</a></div>{% endfor %}</div>
+</section>
+<section class="how-section"><div class="container section"><div class="section-heading"><div><span class="eyebrow">FROM IDEA TO IMPACT</span><h2>You don't have to build alone.</h2></div><p class="heading-note">The right introduction can unlock<br>a whole new direction.</p></div><div class="how-grid"><article><span class="step">01</span><h3>Put your idea out there.</h3><p>Give your startup a home. Tell your story, share your vision, and let the right people find you.</p></article><article><span class="step">02</span><h3>Find your missing piece.</h3><p>A mentor who's been there. A cofounder who gets it. A partner ready to believe. Ask for what you need.</p></article><article><span class="step">03</span><h3>Build something together.</h3><p>Make a thoughtful introduction, start a conversation, and take the next step with your new connection.</p></article></div></div></section>
+<section class="container section">
+  <div class="section-heading"><div><span class="eyebrow">OPEN DOORS</span><h2>Good things happen when you connect.</h2><p>Find a place for your experience, energy, or next investment conversation.</p></div><a class="arrow-link" href="{% url 'opportunities' %}">All opportunities &nearr;</a></div>
+  <div class="opportunity-grid">{% for opportunity in opportunities %}{% include "hub/opportunity_card.html" %}{% empty %}<div class="empty"><h3>Make the first ask.</h3><p>Post an opportunity for your startup and open the door to a new connection.</p></div>{% endfor %}</div>
+</section>
+<section class="container cta-section"><div><span class="eyebrow">YOUR PEOPLE ARE OUT THERE</span><h2>Let's build what's next.</h2><p>Bring your idea, your expertise, or just your curiosity.</p></div><a class="button dark" href="{% url 'register' %}">Find your community &nearr;</a><span class="cta-decoration" aria-hidden="true">✳</span></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Verification link unavailable — Launchpad{% endblock %}
+{% block content %}<section class="container narrow section"><div class="panel">
+<h1>This verification link is unavailable.</h1><p>It may have expired, already been used, or no longer match your account. Log in and request a new email.</p>
+<a class="button" href="{% url 'email_pending' %}">Request a new verification email</a>
+</div></section>{% endblock %}

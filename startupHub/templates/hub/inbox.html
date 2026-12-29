@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Connections & inbox — Launchpad{% endblock %}
+{% block content %}
+<section class="container section">
+  <span class="eyebrow">BETTER TOGETHER</span><h1 class="page-title">Your connections.</h1><p class="lead">Thoughtful introductions. Meaningful conversations.</p>
+  <div class="connection-list">
+  {% for connection in connections %}
+    <article class="panel connection-row">
+      <div>
+        <span class="tag">{{ connection.get_status_display }}</span>
+        <h3>{% if connection.sender == user %}{{ connection.recipient.profile.name|default:connection.recipient.username }}{% else %}{{ connection.sender.profile.name|default:connection.sender.username }}{% endif %}</h3>
+        <p class="message-text">{{ connection.note }}</p>
+        {% if connection.opportunity_id in visible_opportunity_ids %}<a href="{% url 'opportunity_detail' connection.opportunity.pk %}">{{ connection.opportunity.title }}</a>{% endif %}
+        <small class="muted">{% if connection.sender == user %}Sent{% else %}Received{% endif %} {{ connection.created_at|date:"M j, Y" }}</small>
+      </div>
+      <div class="connection-actions">
+        {% if connection.status == "accepted" %}<a class="button" href="{% url 'conversation' connection.pk %}">Open conversation &nearr;</a>
+        {% elif connection.status == "pending" and connection.recipient == user %}<form method="post" action="{% url 'connection_decide' connection.pk %}">{% csrf_token %}<button class="button" name="action" value="accepted">Accept</button><button class="button secondary" name="action" value="declined">Decline</button></form>
+        {% elif connection.status == "pending" %}<span class="muted">Waiting for a reply</span>
+        {% else %}<span class="muted">Request declined</span>{% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty"><h3>Your next connection is out there.</h3><p>Find someone you'd like to meet and send an introduction.</p><a class="button" href="{% url 'members' %}">Meet the community &nearr;</a></div>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}
