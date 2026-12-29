@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "price-pressure"
+version = "0.1.0"
+description = "Price-only multi-horizon probabilistic transformer forecasting"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "torch>=2.2",
+    "yfinance>=0.2.54",
+    "scikit-learn>=1.5",
+    "threadpoolctl>=3.1",
+    "exchange-calendars>=4.13.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+price-pressure = "price_pressure.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["price_pressure*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
