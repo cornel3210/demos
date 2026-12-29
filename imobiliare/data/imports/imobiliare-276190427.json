@@ -1,0 +1,89 @@
+{
+  "sourceUrl": "https://www.imobiliare.ro/oferta/apartament-de-vanzare-sector-1-jiului-3-camere-276190427",
+  "sourceId": "276190427",
+  "capturedAt": "2026-11-09T23:35:05.828Z",
+  "property": {
+    "market": "ro",
+    "type": "Condo",
+    "mode": "buy",
+    "details": {
+      "usableAreaSqm": 63,
+      "bathrooms": 1,
+      "yearBuilt": 1974,
+      "rooms": 3
+    },
+    "terms": {
+      "negotiable": "unknown",
+      "commissionPercent": null,
+      "available": null,
+      "fees": null,
+      "hoaMonthly": null,
+      "deposit": null,
+      "minimumLeaseMonths": null,
+      "petPolicy": "unknown",
+      "vat": {
+        "status": "unknown",
+        "rate": null
+      }
+    },
+    "photos": [],
+    "city": "Jiului, Sector 1",
+    "price": 125000
+  },
+  "sourcePhotoUrls": [
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/mjsGUyk6e3o6Chh7JTQnMg/-/_1I8pjhoYmFuYmZuYGAA/d1884138-8569-4181-9d73-79a584e144be.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/Ywbr92MLdHI3Vijb3jcSDA/-/_1I8pjhoYmFuYmZubGAA/97ac749f-3d82-4905-8704-22e96d87089f.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/IpxP11eHptrTb-ekrSrikA/-/_1I8pjhoYmFuYmZuamAA/c464ed37-016d-4958-95f5-829f8fda19b9.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/8P6kzXgUVJiBV5w0YsBynA/-/_1I8pjhoYmFuYmZubmAA/4e0546be-323a-46a7-878f-3d4a0a214d64.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/V50PYE0rN_1YNi-A4jsjog/-/_1I8pjhoYmFuYmZuaWAA/1e6f7331-7bad-47f5-8c9d-47742b8e2ba1.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/VITcxqZGEwoWtuRRf4RmFg/-/_1I8pjhoYmFuYmZhaGAA/ba0bc07a-76b2-45b3-8793-0a1775a31684.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/4_Lt3ZyWq7HKc1nGUhSKTQ/-/_1I8pjhoYmFuYmZhZGAA/05099a98-858f-4f53-b491-c9b8e9b0b135.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/j2SgofBg0Aw4BINm1whDzg/-/_1I8pjhoYmFuYmZhbGAA/963520c2-0856-45b0-85b5-522a80210f4c.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/BD0QJjBCGLT4dn0uD5KYyw/-/_1I8pjhoYmFuYmZhYmAA/951a9d7a-0604-4947-87a9-d63220aeb631.jpg",
+    "https://i.roamcdn.net/prop/imo/og-image-full-1200w-630h/reFJAFTt_qt3kQouExCwMg/-/_1I8pjhoYmFuYmZhamAA/553c3203-9944-42bd-9db4-5d927a54545d.jpg"
+  ],
+  "photosDownloaded": false,
+  "newSourceRequests": 0,
+  "missing": [
+    "Street address",
+    "Postal code",
+    "Latitude",
+    "Longitude",
+    "Description"
+  ],
+  "warnings": [
+    "Review every fact and the map pin. Missing details are not invented. Write your own description; source marketing copy is not imported."
+  ],
+  "sourceFacts": {
+    "reportedAddress": {
+      "@type": "PostalAddress",
+      "streetAddress": " ",
+      "addressLocality": "Jiului",
+      "addressRegion": "Sector 1",
+      "addressCountry": "RO",
+      "@id": "https://www.imobiliare.ro/#/schema/Address/listing-276190427"
+    },
+    "attributes": {
+      "Nr. cam.": "3",
+      "Sup. utilă": "63 mp",
+      "Etaj": "2 / 4",
+      "An constr.": "1974 (Finalizată)",
+      "ID anunț:": "XDVN001IL276190427",
+      "Suprafață utilă totală": "63 mp",
+      "Nr. bucătării": "1",
+      "Nr. băi": "1",
+      "Structură rezistență": "Beton",
+      "Tip imobil": "Bloc de apartamente",
+      "Tip tranzacție": "De vânzare prin agent",
+      "Regim înălțime": "P+4E",
+      "Vizionare cu programare": "Da",
+      "Modalitate de plată": "Cash sau Credit",
+      "Mobilat": "Nemobilat",
+      "Rulouri/Obloane": "PVC",
+      "Ușă intrare": "Parchet, Metal",
+      "Uși interior": "Celulare",
+      "Contorizare": "Apometre",
+      "Bucătărie": "Mobilată, Utilată"
+    }
+  }
+}
