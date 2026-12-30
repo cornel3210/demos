@@ -1,0 +1,163 @@
+﻿WithCredsmartContext🐾
+ SSRStatusUpdateRunner  owns one bounded reconciliation run inside the local secret-management service. It scans secret identities, distributes them to workers, recalculates SSR from fresh metadata, and conditionally updates only  SSRStatus .
+
+This describes the current working branch, after removing the public Cancel operation. It does not use  SecretSyncSSRSetter ’s queue or locking machinery.
+
+1. Overall flow
+
+Start(request)
+    |
+    +-- Validate request; load service-local settings
+    +-- Establish deadline; return Running
+    |
+    `-- Execute in background
+          |
+          +-- Start worker pool
+          |
+          +-- Scan pfx2_ and cer2_ concurrently
+          |       `-- Feed identities into shared bounded queue
+          |
+          +-- Once certificate enumeration finishes:
+          |     Scan sk2_ and sni2_ concurrently
+          |       `-- Feed the same queue
+          |
+          +-- Close queue admission
+          +-- Wait for all workers to stop
+          `-- Publish terminal status
+
+Each worker:
+    dequeue identity -> fresh read -> evaluate -> optional conditional save
+
+Workers process secrets while scanning continues. Starting the second scanner phase waits for certificate enumeration, not for every certificate already queued to finish processing.
+
+2. Starting and identifying a run —  Start 
+
+Under the runner’s  gate  lock,  Start :
+
+• Rejects new starts if the service is stopping.
+• Recognizes a replay of the currently retained  RunId . With unchanged options, it returns status without launching another execution.
+• Rejects a different run while an execution is still active.
+• Validates a nonempty run identifier and a future UTC safety deadline within 20 minutes.
+• Loads execution settings and protected partitional-secret names once for that run.
+• Creates cancellation state, initializes counters, and launches  Execute .
+
+The effective deadline is:
+
+earlier of:
+    original request deadline
+    service start time + configured run duration
+
+Settings are discovered in the service, not supplied by the workflow. Compiled defaults are 15 workers, queue capacity 10, page size 10, a 15-second LDAP timeout, and two total attempts. Actual configured values may differ.
+
+The lock protects run ownership and shared bookkeeping. It is not held around LDAP reads or writes, so workers can operate concurrently.
+
+3. Scanning and queue admission —  ScanPhase  /  ScanType 
+
+Each phase starts two scanners, one per prefix. Each prefix scanner searches the regular OU, then the partitional OU, with independent paging.
+
+The scanner retrieves GUID identities—not metadata snapshots—and admits them to one shared queue.
+
+Two controls matter:
+
+Backpressure: when the queue is full, scanners wait instead of accumulating an unbounded backlog.
+
+Run-wide GUID deduplication: an identity already admitted is not admitted again, including after a scan restart. This also prevents a duplicate from reaching two workers simultaneously.
+
+If a transient paging failure occurs, the scanner waits, creates a fresh connection, and restarts only that prefix/OU search, with an empty paging cookie. The GUID set prevents repeating already admitted work.
+
+If its retry budget is exhausted, it records incomplete enumeration and a run-level error. Other searches can still proceed if the run budget remains.
+
+4. Processing one secret —  Work  /  Process 
+
+Each worker owns a store/LDAP connection and consumes identities from the queue. For each identity,  Process  reads its current metadata by GUID.
+
+It then follows these decisions:
+
+┌─────────────────────────────────────────────────────────────────────────────┬────────────────────────────┐
+│ Condition                                                                   │ Outcome                    │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ Object no longer exists                                                     │ Deleted                    │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ SkipSDP, SSR ends in Default or the skip tag, or protected partitional name │ Protected                  │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ Stored SSR already equals calculated SSR                                    │ Unchanged                  │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ Difference is not yet beyond the rollout grace period                       │ WithinGrace                │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ Overdue difference in validation-only mode                                  │ WouldUpdate                │
+├─────────────────────────────────────────────────────────────────────────────┼────────────────────────────┤
+│ Overdue difference in write mode                                            │ Attempt conditional update │
+└─────────────────────────────────────────────────────────────────────────────┴────────────────────────────┘
+
+Parsing rejects malformed or ambiguous JSON. The metadata’s name/version are derived from the AD identity, and creation time comes from AD.
+
+Calculation uses the cloud rollout policy and the effective start:
+
+DeploymentResetTimestamp, when present
+otherwise WhenCreated
+
+The one-hour grace period is measured from the relevant scheduled rollout transition, not from when this runner first notices a mismatch. An empty expected SSR list is also eligible for reconciliation after its grace period.
+
+5. Writing safely
+
+The runner modifies the parsed JSON’s  SSRStatus  property while preserving other fields, including unknown fields.
+
+The LDAP store sends one conditional modification:
+
+Delete the metadata attribute's exact previously read value
+Add the replacement value containing the recalculated SSR
+
+This is intended to prevent overwriting a concurrent metadata edit. The lock is not what protects against another writer; the LDAP condition does. Actual AD matching and atomicity remain part of the outstanding real-AD validation.
+
+If the old value no longer matches, the runner records a conflict. With attempts remaining, it refreshes the connection, rereads metadata, and recalculates before trying again. It never blindly reapplies the old replacement JSON.
+
+6. Failures, retries, and uncertain writes
+
+The configured attempt budget applies separately to each object and each prefix/OU scan. The default of two attempts means one retry after the initial attempt.
+
+For transient object failures, recovery is:
+
+failure
+    -> cancellation-aware delay
+    -> refresh LDAP connection to the same DC
+    -> fresh read
+    -> recalculate and reevaluate
+    -> conditionally save if still needed
+
+Permanent errors are not retried unchanged.
+
+A lost write response is special: the write may already have committed. Recovery therefore rereads the object rather than replaying the write. If recovery cannot establish a safe result, the outcome remains  WriteOutcomeUnknown , including when shutdown interrupts recovery.
+
+An individual object failure is counted and normally does not stop other workers. A worker infrastructure failure records a run-level error and cancels the run.
+
+7. Deadline and service shutdown
+
+Deadline checks occur before admission, object processing, retries, and writes. The runner uses both UTC and elapsed-time checks, plus a cancellation timer.
+
+On deadline expiry, cancellation stops admission and processing; the LDAP layer attempts to abort pending client requests. Aborting a request does not guarantee rollback of a server-side write.
+
+Service shutdown calls  Stop() , which prevents further starts, signals cancellation, and waits for the execution task. There is no public Cancel operation anymore.
+
+In both cases, terminal status is published only after workers have stopped.
+
+8. Final status and observability
+
+After closing admission and joining workers, the runner calculates  Discarded = Discovered - Processed  and selects the terminal state in this precedence:
+
+┌─────────────────────┬─────────────────────────────────────────────────┐
+│ State               │ Meaning                                         │
+├─────────────────────┼─────────────────────────────────────────────────┤
+│ Faulted             │ Enumeration or infrastructure failure           │
+├─────────────────────┼─────────────────────────────────────────────────┤
+│ Cancelled           │ Service shutdown requested cancellation         │
+├─────────────────────┼─────────────────────────────────────────────────┤
+│ TimedOut            │ Execution deadline cancelled the run            │
+├─────────────────────┼─────────────────────────────────────────────────┤
+│ CompletedWithErrors │ Processing finished with failed object outcomes │
+├─────────────────────┼─────────────────────────────────────────────────┤
+│ Completed           │ No recorded run-level or object-level failure   │
+└─────────────────────┴─────────────────────────────────────────────────┘
+
+ EnumerationCompleted  separately records whether every prefix/OU search finished. The workflow now accepts  Completed  plus  EnumerationCompleted ;  Discarded  remains diagnostic.
+
+Progress reports include counts, outcomes, conflicts, queue pressure, and elapsed time.  GetStatus  returns a copied snapshot. Run ownership and status are local and in-memory, not a cross-DC lock or durable checkpoint; a service restart loses that retained state.

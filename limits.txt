@@ -1,0 +1,10 @@
+CL.low=73.00
+CL.high=81.00
+SIL.low=0.00
+SIL.high=9999.99
+META.low=655
+META.high=665
+GOOG.low=350
+GOOG.high=360
+TSLA.low=390
+TSLA.high=400
